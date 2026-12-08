@@ -266,6 +266,7 @@ export default function ProductShowcase({
           ? (categories.find((category) => category.id === categoryFilter)
               ?.nameAr ?? "المنتجات")
           : "أحدث المنتجات";
+  const SectionHeading = view === "home" ? "h2" : "h1";
   function clearFilters() {
     setActiveCategory(null);
     setShowFavorites(false);
@@ -282,9 +283,9 @@ export default function ProductShowcase({
           <p className="mb-1 text-[11px] font-semibold tracking-[0.16em] text-gray-500">
             BABABDO / COLLECTION
           </p>
-          <h1 className="text-2xl font-extrabold max-[640px]:text-xl">
+          <SectionHeading className="text-2xl font-extrabold max-[640px]:text-xl">
             {sectionTitle}
-          </h1>
+          </SectionHeading>
         </div>
         <div className="flex items-center gap-2">
           {view === "home" && (

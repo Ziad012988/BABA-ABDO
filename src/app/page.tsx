@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import BenefitsBar from "../components/benefits-bar";
 import CategoryGrid from "../components/category-grid";
 import HeroBanner from "../components/hero-banner";
 import ProductShowcase from "../components/product-showcase";
 import PromoBanners from "../components/promo-banners";
+
+export const metadata: Metadata = {
+  title: "ملابس رجالي عصرية",
+  description: "اكتشف أحدث ملابس BABABDO الرجالي: هوديز، تيشيرتات، جاكيتات وبناطيل بتصميمات وألوان متنوعة.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

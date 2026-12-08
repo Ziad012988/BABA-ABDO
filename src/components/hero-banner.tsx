@@ -23,16 +23,16 @@ export default function HeroBanner() {
         <p className="text-[clamp(0.55rem,1.5vw,1rem)] font-medium tracking-[0.38em] max-[640px]:tracking-[0.2em]" dir="ltr">
           MEN’S FASHION
         </p>
-        <div className="mt-2 w-[82%] max-w-[460px] max-[640px]:w-[95%]">
+        <h1 className="mt-2 w-[82%] max-w-[460px] max-[640px]:w-[95%]">
           <Image
             src="/bababdo-navbar-logo.png"
-            alt="BABABDO"
+            alt="بابا عبدو BABABDO للملابس الرجالي"
             width={916}
             height={280}
             sizes="(max-width: 640px) 52vw, 42vw"
             className="h-auto w-full object-contain"
           />
-        </div>
+        </h1>
         <p className="mt-2 text-[clamp(0.85rem,2.4vw,1.65rem)] tracking-[0.23em] max-[640px]:mt-1 max-[640px]:text-[clamp(0.7rem,3.2vw,1.1rem)]">
           Wear Your Style
         </p>
