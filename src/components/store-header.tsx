@@ -69,7 +69,7 @@ export default function StoreHeader() {
           )}
         </button>
         <nav
-          className={`flex items-center justify-evenly gap-1 whitespace-nowrap max-[900px]:absolute max-[900px]:inset-x-0 max-[900px]:top-[97px] max-[900px]:z-40 max-[900px]:flex-col max-[900px]:items-stretch max-[900px]:gap-0 max-[900px]:border-t max-[900px]:border-gray-300 max-[900px]:bg-gray-100 max-[900px]:px-5 max-[900px]:pb-4 max-[900px]:pt-[10px] max-[900px]:shadow-[0_8px_16px_#00000012] ${menuOpen ? "max-[900px]:!flex" : "max-[900px]:!hidden"}`}
+          className={`flex items-center justify-evenly gap-1 whitespace-nowrap max-[900px]:absolute max-[900px]:inset-x-0 max-[900px]:top-full max-[900px]:z-40 max-[900px]:flex-col max-[900px]:items-stretch max-[900px]:gap-0 max-[900px]:border-t max-[900px]:border-gray-300 max-[900px]:bg-gray-100 max-[900px]:px-5 max-[900px]:pb-4 max-[900px]:pt-[10px] max-[900px]:shadow-[0_8px_16px_#00000012] ${menuOpen ? "max-[900px]:!flex" : "max-[900px]:!hidden"}`}
           aria-label="التنقل الرئيسي"
         >
           {links.map((link) => (

@@ -16,12 +16,14 @@ export default function OrderConfirmationView({
 }) {
   const [order, setOrder] = useState<StoreOrder | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [notificationFailed, setNotificationFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
       try {
+        setNotificationFailed(sessionStorage.getItem(`bababdo-notification-${orderId}`) === "failed");
         const saved = JSON.parse(
           localStorage.getItem(ORDERS_STORAGE_KEY) ?? "[]",
         ) as StoreOrder[];
@@ -76,6 +78,11 @@ export default function OrderConfirmationView({
         <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-600">
           تم تأكيد طلبك بنجاح. هنتواصل معاك قريبًا لتأكيد تفاصيل التوصيل.
         </p>
+        {notificationFailed && (
+          <p role="alert" className="mx-auto mt-4 max-w-xl rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+            تم حفظ الطلب، لكن تعذر إرسال إشعار للمتجر حاليًا. يُرجى التواصل مع المتجر لتأكيده.
+          </p>
+        )}
       </section>
       <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
         <h2 className="flex items-center gap-2 font-bold">

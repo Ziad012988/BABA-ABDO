@@ -75,17 +75,27 @@ export default function CheckoutPageView() {
     try {
       const previous = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) ?? "[]") as StoreOrder[];
       localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([order, ...previous]));
-      await fetch("/api/orders/notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: order.id, customer: order.customer, lines: order.lines.map(({ productId, size, color, quantity }) => ({ productId, size, color, quantity })) }),
-      }).catch(() => undefined);
-      clearCart();
-      router.push(`/order-confirmation/${orderId}`);
     } catch {
       setError("تعذر حفظ الطلب على هذا الجهاز. تأكد من تفعيل التخزين في المتصفح وحاول تاني.");
       setSaving(false);
+      return;
     }
+
+    let notificationSent = false;
+    try {
+      const notificationResponse = await fetch("/api/orders/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: order.id, customer: order.customer, lines: order.lines.map(({ productId, size, color, quantity }) => ({ productId, size, color, quantity })) }),
+      });
+      const notificationResult = await notificationResponse.json().catch(() => null) as { sent?: boolean } | null;
+      notificationSent = notificationResponse.ok && notificationResult?.sent === true;
+    } catch {
+      notificationSent = false;
+    }
+    try { sessionStorage.setItem(`bababdo-notification-${orderId}`, notificationSent ? "sent" : "failed"); } catch { /* session storage may be unavailable */ }
+    clearCart();
+    router.push(`/order-confirmation/${orderId}`);
   }
 
   if (!cart.length) return <main className="mx-auto min-h-[65vh] max-w-3xl px-6 py-16 text-center"><h1 className="text-2xl font-extrabold">مفيش منتجات لإتمام الطلب</h1><p className="mt-2 text-gray-600">أضف منتجات للسلة الأول.</p><Link href="/#products" className="mt-5 inline-flex rounded-full bg-gray-950 px-6 py-3 font-bold text-white hover:brightness-95 transition !text-white">عرض المنتجات</Link></main>;

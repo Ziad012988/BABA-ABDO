@@ -113,8 +113,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ sent: false }, { status: 502 });
   }
 
-  if (!response.ok) {
-    const result = await response.json().catch(() => null) as { error_code?: number } | null;
+  const result = await response.json().catch(() => null) as { ok?: boolean; error_code?: number } | null;
+  if (!response.ok || result?.ok !== true) {
     console.error("Telegram rejected the order notification.", { status: response.status, code: result?.error_code });
     return NextResponse.json({ sent: false }, { status: 502 });
   }
