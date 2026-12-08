@@ -65,7 +65,7 @@ function normalizeOrder(value: unknown) {
     });
   }
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-  const shipping = subtotal >= 999 ? 0 : null;
+  const shipping = null;
   return {
     id,
     createdAt: new Date().toISOString(),
@@ -74,7 +74,7 @@ function normalizeOrder(value: unknown) {
     lines,
     subtotal,
     shipping,
-    total: shipping === 0 ? subtotal : null,
+    total: null,
   };
 }
 

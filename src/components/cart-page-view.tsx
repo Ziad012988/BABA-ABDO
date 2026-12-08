@@ -138,21 +138,11 @@ export default function CartPageView() {
               <span>قيمة المنتجات</span>
               <span>EGP {money(cartTotal)}</span>
             </div>
-            <div className="mt-3 flex justify-between text-sm">
-              <span>الشحن</span>
-              <span className="text-gray-600">
-                {cartTotal >= 999 ? "مجاني" : "يحدد عند التأكيد"}
-              </span>
-            </div>
             <div className="my-4 border-t border-gray-200" />
             <div className="flex justify-between text-lg font-extrabold">
               <span>الإجمالي</span>
               <span>EGP {money(cartTotal)}</span>
             </div>
-            <p className="mt-2 text-xs leading-5 text-gray-500">
-              الشحن مجاني فوق 999 جنيه. الطلبات الأقل يتم تحديد شحنها قبل
-              التأكيد.
-            </p>
             <Link
               href="/checkout"
               className="mt-5 flex h-12 items-center justify-center rounded-full bg-gray-950 font-bold text-white transition hover:bg-gray-700 !text-white"

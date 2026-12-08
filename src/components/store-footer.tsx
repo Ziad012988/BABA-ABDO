@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiFacebook, FiInstagram, FiSend, FiYoutube } from "react-icons/fi";
+import { FiFacebook, FiInstagram, FiSend } from "react-icons/fi";
+import { FaTiktok } from "react-icons/fa6";
 
 const quickLinks = [
   { label: "الرئيسية", href: "/" },
@@ -31,9 +32,9 @@ export default function StoreFooter() {
           <Link href="/" className="inline-flex max-w-48 items-center"><Image src="/bababdo-navbar-logo.png" alt="BABABDO" width={916} height={280} className="h-auto w-full brightness-0 invert" /></Link>
           <p className="mt-3 max-w-xs text-sm leading-7 text-gray-300">أكتر من مجرد ملابس.. أسلوب حياة.</p>
           <div className="mt-4 flex gap-2.5">
-            <a href="https://www.facebook.com/" aria-label="Facebook" className="grid size-9 place-items-center rounded-full border border-gray-600 hover:bg-gray-800"><FiFacebook /></a>
-            <a href="https://www.instagram.com/" aria-label="Instagram" className="grid size-9 place-items-center rounded-full border border-gray-600 hover:bg-gray-800"><FiInstagram /></a>
-            <a href="https://www.youtube.com/" aria-label="YouTube" className="grid size-9 place-items-center rounded-full border border-gray-600 hover:bg-gray-800"><FiYoutube /></a>
+            <a href="https://www.facebook.com/share/1K4WGySD3o/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid size-9 place-items-center rounded-full border border-gray-600 hover:bg-gray-800"><FiFacebook /></a>
+            <a href="https://www.instagram.com/baba_abdo5100?lqvp=MTMyZmZoeTJqNGNmZw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid size-9 place-items-center rounded-full border border-gray-600 hover:bg-gray-800"><FiInstagram /></a>
+            <a href="https://www.tiktok.com/@babaabdo13?_r=1&_t=ZS-9C3heAFyO9t" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="grid size-9 place-items-center rounded-full border border-gray-600 hover:bg-gray-800"><FaTiktok /></a>
           </div>
         </div>
 

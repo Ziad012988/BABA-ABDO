@@ -145,10 +145,6 @@ export default function CartDrawer() {
               <span>قيمة المنتجات</span>
               <span>EGP {money(cartTotal)}</span>
             </div>
-            <p className="mt-1 text-xs text-gray-500">
-              الشحن مجاني للطلبات فوق 999 جنيه، وتُحدد تكلفة الشحن للطلبات الأقل
-              قبل التأكيد.
-            </p>
             <Link
               href="/cart"
               onClick={() => setCartOpen(false)}

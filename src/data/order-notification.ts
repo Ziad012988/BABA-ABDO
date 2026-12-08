@@ -12,7 +12,7 @@ export function buildOrderNotificationMessage(order: StoreOrder): string {
     order.customer.notes ? `ملاحظات التوصيل: ${order.customer.notes}` : "",
   ].filter(Boolean);
   const itemLines = order.lines.map((line) => `• ${line.name} × ${line.quantity} — EGP ${money(line.price * line.quantity)}`);
-  const shipping = order.shipping === 0 ? "مجاني" : "يتم تأكيده حسب العنوان";
+  const shipping = "يتم تأكيده حسب العنوان";
   const total = order.total === null ? "يُحدد بعد تأكيد تكلفة الشحن" : `EGP ${money(order.total)}`;
   return [
     "طلب جديد من BABABDO",

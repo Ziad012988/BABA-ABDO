@@ -52,7 +52,7 @@ export default function MyOrdersView() {
                   </p>
                 </div>
                 <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-900">
-                  بانتظار تأكيد المتجر
+                  تم الطلب
                 </span>
               </div>
               <div className="mt-4 flex flex-wrap gap-3">
