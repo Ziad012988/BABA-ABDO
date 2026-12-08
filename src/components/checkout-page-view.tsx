@@ -17,6 +17,7 @@ export default function CheckoutPageView() {
   const { cart, cartTotal, clearCart } = useStore();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({ name: "", phone: "", city: "", address: "" });
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,20 +25,32 @@ export default function CheckoutPageView() {
     const checkoutForm = event.currentTarget;
     const nameField = checkoutForm.elements.namedItem("name");
     const phoneField = checkoutForm.elements.namedItem("phone");
+    const cityField = checkoutForm.elements.namedItem("city");
     const addressField = checkoutForm.elements.namedItem("address");
-    if (!(nameField instanceof HTMLInputElement) || !(phoneField instanceof HTMLInputElement) || !(addressField instanceof HTMLInputElement)) return;
+    if (!(nameField instanceof HTMLInputElement) || !(phoneField instanceof HTMLInputElement) || !(cityField instanceof HTMLSelectElement) || !(addressField instanceof HTMLInputElement)) return;
 
     const normalizedName = nameField.value.trim().replace(/\s+/g, " ");
     const normalizedPhone = normalizeEgyptianMobileNumber(phoneField.value);
+    const selectedCity = cityField.value;
     const normalizedAddress = addressField.value.trim().replace(/\s+/g, " ");
-    nameField.setCustomValidity(isValidCustomerName(normalizedName) ? "" : "اكتب الاسم بحروف عربية أو إنجليزية، وبحد أدنى 3 أحرف.");
-    phoneField.setCustomValidity(normalizedPhone ? "" : "اكتب رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015.");
-    addressField.setCustomValidity(normalizedAddress.length >= 8 ? "" : "اكتب عنوانًا تفصيليًا من 8 أحرف على الأقل.");
-    if (!checkoutForm.reportValidity()) return;
+    const nextFieldErrors = {
+      name: !normalizedName ? "اكتب الاسم بالكامل." : !isValidCustomerName(normalizedName) ? "اكتب الاسم بحروف عربية أو إنجليزية، من 3 إلى 80 حرفًا." : "",
+      phone: !phoneField.value.trim() ? "اكتب رقم الموبايل." : !normalizedPhone ? "اكتب رقمًا مصريًا صحيحًا مثل 01012345678 أو +201012345678." : "",
+      city: !EGYPTIAN_GOVERNORATES.some((governorate) => governorate === selectedCity) ? "اختر محافظة من القائمة." : "",
+      address: !normalizedAddress ? "اكتب العنوان بالتفصيل." : normalizedAddress.length < 8 ? "اكتب عنوانًا من 8 أحرف على الأقل." : "",
+    };
+    setFieldErrors(nextFieldErrors);
+    const firstInvalidField = Object.entries(nextFieldErrors).find(([, message]) => message)?.[0];
+    if (firstInvalidField) {
+      const firstInput = checkoutForm.elements.namedItem(firstInvalidField);
+      if (firstInput instanceof HTMLElement) firstInput.focus();
+      return;
+    }
 
     nameField.value = normalizedName;
     phoneField.value = normalizedPhone!;
     addressField.value = normalizedAddress;
+
     setSaving(true);
     setError("");
     const form = new FormData(checkoutForm);
@@ -80,10 +93,10 @@ export default function CheckoutPageView() {
   return (
     <main className="mx-auto min-h-[65vh] max-w-[1100px] px-6 py-10 max-[640px]:px-4 max-[640px]:py-6" dir="rtl">
       <h1 className="mb-7 text-3xl font-black max-[640px]:text-2xl">إتمام الطلب</h1>
-      <form onSubmit={submitOrder} className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-7 max-[850px]:grid-cols-1">
+      <form noValidate onSubmit={submitOrder} className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-7 max-[850px]:grid-cols-1">
         <section className="grid gap-5">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><FiUser />بيانات العميل</h2><div className="grid grid-cols-2 gap-3 max-[550px]:grid-cols-1"><label className="grid gap-1.5 text-sm font-semibold">الاسم بالكامل<input name="name" autoComplete="name" required minLength={3} maxLength={80} onChange={(event) => event.currentTarget.setCustomValidity("")} className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" /></label><label className="grid gap-1.5 text-sm font-semibold">رقم الموبايل<input name="phone" autoComplete="tel" type="tel" inputMode="tel" placeholder="01012345678" required pattern="[+0-9٠-٩۰-۹ ()-]{8,20}" maxLength={20} onChange={(event) => event.currentTarget.setCustomValidity("")} title="رقم موبايل مصري يبدأ بـ 010 أو 011 أو 012 أو 015" className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" /></label></div></div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><FiMapPin />عنوان التوصيل</h2><div className="grid gap-3"><label className="grid gap-1.5 text-sm font-semibold">المحافظة<select name="city" autoComplete="address-level1" required defaultValue="" className="h-11 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 font-normal outline-none focus:border-gray-900"><option value="" disabled>اختر المحافظة</option>{EGYPTIAN_GOVERNORATES.map((governorate) => <option key={governorate} value={governorate}>{governorate}</option>)}</select></label><label className="grid gap-1.5 text-sm font-semibold">العنوان بالتفصيل<input name="address" autoComplete="street-address" required minLength={8} maxLength={240} onChange={(event) => event.currentTarget.setCustomValidity("")} className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" /></label><label className="grid gap-1.5 text-sm font-semibold">ملاحظات للتوصيل <span className="font-normal text-gray-500">(اختياري)</span><textarea name="notes" rows={3} maxLength={180} className="resize-y rounded-lg border border-gray-300 p-3 font-normal outline-none focus:border-gray-900" /></label></div></div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><FiUser />بيانات العميل</h2><div className="grid grid-cols-2 gap-3 max-[550px]:grid-cols-1"><label className="grid gap-1.5 text-sm font-semibold">الاسم بالكامل<input name="name" autoComplete="name" required minLength={3} maxLength={80} aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? "checkout-name-error" : undefined} onChange={() => setFieldErrors((current) => ({ ...current, name: "" }))} className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" />{fieldErrors.name && <span id="checkout-name-error" role="alert" className="mt-1 text-xs font-normal text-red-600">{fieldErrors.name}</span>}</label><label className="grid gap-1.5 text-sm font-semibold">رقم الموبايل<input name="phone" autoComplete="tel" type="tel" inputMode="tel" placeholder="01012345678" required maxLength={20} aria-invalid={Boolean(fieldErrors.phone)} aria-describedby={fieldErrors.phone ? "checkout-phone-error" : undefined} onChange={() => setFieldErrors((current) => ({ ...current, phone: "" }))} className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" />{fieldErrors.phone && <span id="checkout-phone-error" role="alert" className="mt-1 text-xs font-normal text-red-600">{fieldErrors.phone}</span>}</label></div></div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><FiMapPin />عنوان التوصيل</h2><div className="grid gap-3"><label className="grid gap-1.5 text-sm font-semibold">المحافظة<select name="city" autoComplete="address-level1" required defaultValue="" aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? "checkout-city-error" : undefined} onChange={() => setFieldErrors((current) => ({ ...current, city: "" }))} className="h-11 cursor-pointer rounded-lg border border-gray-300 bg-white px-3 font-normal outline-none focus:border-gray-900"><option value="" disabled>اختر المحافظة</option>{EGYPTIAN_GOVERNORATES.map((governorate) => <option key={governorate} value={governorate}>{governorate}</option>)}</select>{fieldErrors.city && <span id="checkout-city-error" role="alert" className="mt-1 text-xs font-normal text-red-600">{fieldErrors.city}</span>}</label><label className="grid gap-1.5 text-sm font-semibold">العنوان بالتفصيل<input name="address" autoComplete="street-address" required minLength={8} maxLength={240} aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? "checkout-address-error" : undefined} onChange={() => setFieldErrors((current) => ({ ...current, address: "" }))} className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" />{fieldErrors.address && <span id="checkout-address-error" role="alert" className="mt-1 text-xs font-normal text-red-600">{fieldErrors.address}</span>}</label><label className="grid gap-1.5 text-sm font-semibold">ملاحظات للتوصيل <span className="font-normal text-gray-500">(اختياري)</span><textarea name="notes" rows={3} maxLength={180} className="resize-y rounded-lg border border-gray-300 p-3 font-normal outline-none focus:border-gray-900" /></label></div></div>
           <fieldset className="rounded-2xl border border-gray-200 bg-white p-5"><legend className="px-1 text-lg font-bold">طريقة الدفع</legend><label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-300 p-4"><input type="radio" name="payment" value="cash_on_delivery" defaultChecked className="mt-1 accent-gray-950" /><span><strong className="block">الدفع عند الاستلام</strong><span className="mt-1 block text-xs text-gray-500">ادفع قيمة الطلب عند استلامه.</span></span></label></fieldset>
         </section>
         <aside className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="text-lg font-bold">ملخص الطلب</h2><div className="mt-3 grid gap-3">{cart.map(({ product, size, color, quantity }) => <div key={`${product.id}-${size}-${color ?? ""}`} className="flex items-center gap-3"><div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-gray-100"><Image src={getProductColorImage(product, color)} alt={getProductColorName(product, color)} fill sizes="56px" className="object-contain" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{getProductColorName(product, color)}</p><p className="text-xs text-gray-500">{[size && `مقاس ${size}`, color && `اللون ${color}`, quantity > 1 && `الكمية ${quantity}`].filter(Boolean).join(" · ")}</p></div><span className="text-xs font-bold">EGP {money(product.price * quantity)}</span></div>)}</div><div className="my-4 border-t border-gray-200" /><div className="flex justify-between text-sm"><span>قيمة المنتجات</span><span>EGP {money(cartTotal)}</span></div><div className="mt-2 flex justify-between text-sm"><span>الشحن</span><span>{cartTotal >= 999 ? "مجاني" : "يؤكد بعد مراجعة العنوان"}</span></div><div className="my-4 border-t border-gray-200" /><div className="flex justify-between text-lg font-extrabold"><span>الإجمالي الحالي</span><span>EGP {money(cartTotal)}</span></div><p className="mt-2 text-xs leading-5 text-gray-500">الشحن مجاني للطلبات من 999 جنيه. تكلفة التوصيل للطلبات الأقل ستظهر بعد تأكيد العنوان.</p><button disabled={saving} className="cursor-pointer mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gray-950 font-bold text-white transition hover:bg-gray-700 disabled:opacity-50 hover:brightness-95 !text-white"><FiPhone />{saving ? "جاري حفظ الطلب..." : "تأكيد الطلب عند الاستلام"}</button>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<p className="mt-3 text-center text-[11px] text-gray-500">سيتم إرسال بيانات الطلب للمتجر لمراجعتها وتأكيد التوصيل.</p></aside>
