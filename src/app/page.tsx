@@ -6,7 +6,7 @@ import ProductShowcase from "../components/product-showcase";
 import PromoBanners from "../components/promo-banners";
 
 export const metadata: Metadata = {
-  title: "ملابس رجالي عصرية",
+  title: "ملابس رجالي عصرية من بابا عبدو | BABABDO",
   description: "اكتشف أحدث ملابس BABABDO الرجالي: هوديز، تيشيرتات، جاكيتات وبناطيل بتصميمات وألوان متنوعة.",
   alternates: { canonical: "/" },
 };
