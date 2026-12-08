@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getProductColorImage, getProductColorName, products } from "../../../../data/store-data";
 import { buildOrderNotificationMessage } from "../../../../data/order-notification";
+import { EGYPTIAN_GOVERNORATES, isValidCustomerName, normalizeEgyptianMobileNumber } from "../../../../data/customer-validation";
 
 export const runtime = "nodejs";
 const attempts = new Map<string, { count: number; expiresAt: number }>();
@@ -27,14 +28,18 @@ function normalizeOrder(value: unknown) {
   const id = clean(input.id, 40);
   if (!/^BAB-[A-Z0-9-]{4,40}$/.test(id) || !input.customer || typeof input.customer !== "object") return null;
   const rawCustomer = input.customer as Record<string, unknown>;
+  const name = clean(rawCustomer.name, 80).replace(/\s+/g, " ");
+  const phone = normalizeEgyptianMobileNumber(clean(rawCustomer.phone, 24));
+  const city = clean(rawCustomer.city, 80);
+  const address = clean(rawCustomer.address, 240).replace(/\s+/g, " ");
   const customer: Customer = {
-    name: clean(rawCustomer.name, 80),
-    phone: clean(rawCustomer.phone, 24),
-    city: clean(rawCustomer.city, 80),
-    address: clean(rawCustomer.address, 240),
+    name,
+    phone: phone ?? "",
+    city,
+    address,
     notes: clean(rawCustomer.notes, 180),
   };
-  if (!customer.name || !/^[+0-9 ()-]{8,24}$/.test(customer.phone) || !customer.city || !customer.address) return null;
+  if (!isValidCustomerName(name) || !phone || !EGYPTIAN_GOVERNORATES.includes(city as (typeof EGYPTIAN_GOVERNORATES)[number]) || address.length < 8) return null;
   if (!Array.isArray(input.lines) || input.lines.length < 1 || input.lines.length > 30) return null;
 
   const lines = [];
