@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FiCheckCircle, FiPackage, FiPhone } from "react-icons/fi";
+import { FiCheckCircle, FiPackage } from "react-icons/fi";
 import { ORDERS_STORAGE_KEY, type StoreOrder } from "../data/orders";
-import { getWhatsAppOrderUrl } from "../data/whatsapp-order";
 
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
@@ -75,18 +74,9 @@ export default function OrderConfirmationView({
           {order.id}
         </p>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-600">
-          تم حفظ الطلب. افتح واتساب لإرسال بيانات العميل والعنوان وتفاصيل المنتجات للمتجر.
+          تم تأكيد طلبك بنجاح. هنتواصل معاك قريبًا لتأكيد تفاصيل التوصيل.
         </p>
       </section>
-      <a
-        href={getWhatsAppOrderUrl(order)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-green-700 font-bold text-white transition hover:bg-green-800"
-      >
-        <FiPhone />
-        إرسال تفاصيل الطلب على واتساب
-      </a>
       <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
         <h2 className="flex items-center gap-2 font-bold">
           <FiPackage />

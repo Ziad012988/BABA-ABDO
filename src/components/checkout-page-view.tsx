@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { FiMapPin, FiPhone, FiUser } from "react-icons/fi";
 import { ORDERS_STORAGE_KEY, type StoreOrder } from "../data/orders";
 import { getProductColorImage, getProductColorName } from "../data/store-data";
-import { getWhatsAppOrderUrl } from "../data/whatsapp-order";
 import { useStore } from "./store-provider";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
@@ -18,7 +17,7 @@ export default function CheckoutPageView() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function submitOrder(event: FormEvent<HTMLFormElement>) {
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!cart.length) return;
     setSaving(true);
@@ -45,7 +44,11 @@ export default function CheckoutPageView() {
     try {
       const previous = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) ?? "[]") as StoreOrder[];
       localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([order, ...previous]));
-      window.open(getWhatsAppOrderUrl(order), "_blank", "noopener,noreferrer");
+      await fetch("/api/orders/whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: order.id, customer: order.customer, lines: order.lines.map(({ productId, size, color, quantity }) => ({ productId, size, color, quantity })) }),
+      }).catch(() => undefined);
       clearCart();
       router.push(`/order-confirmation/${orderId}`);
     } catch {
@@ -65,7 +68,7 @@ export default function CheckoutPageView() {
           <div className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 text-lg font-bold"><FiMapPin />عنوان التوصيل</h2><div className="grid gap-3"><label className="grid gap-1.5 text-sm font-semibold">المحافظة / المدينة<input name="city" autoComplete="address-level1" required className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" /></label><label className="grid gap-1.5 text-sm font-semibold">العنوان بالتفصيل<input name="address" autoComplete="street-address" required minLength={8} className="h-11 rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-gray-900" /></label><label className="grid gap-1.5 text-sm font-semibold">ملاحظات للتوصيل <span className="font-normal text-gray-500">(اختياري)</span><textarea name="notes" rows={3} className="resize-y rounded-lg border border-gray-300 p-3 font-normal outline-none focus:border-gray-900" /></label></div></div>
           <fieldset className="rounded-2xl border border-gray-200 bg-white p-5"><legend className="px-1 text-lg font-bold">طريقة الدفع</legend><label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-300 p-4"><input type="radio" name="payment" value="cash_on_delivery" defaultChecked className="mt-1 accent-gray-950" /><span><strong className="block">الدفع عند الاستلام</strong><span className="mt-1 block text-xs text-gray-500">ادفع قيمة الطلب عند استلامه.</span></span></label></fieldset>
         </section>
-        <aside className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="text-lg font-bold">ملخص الطلب</h2><div className="mt-3 grid gap-3">{cart.map(({ product, size, color, quantity }) => <div key={`${product.id}-${size}-${color ?? ""}`} className="flex items-center gap-3"><div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-gray-100"><Image src={getProductColorImage(product, color)} alt={getProductColorName(product, color)} fill sizes="56px" className="object-contain" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{getProductColorName(product, color)}</p><p className="text-xs text-gray-500">{[size && `مقاس ${size}`, color && `اللون ${color}`, quantity > 1 && `الكمية ${quantity}`].filter(Boolean).join(" · ")}</p></div><span className="text-xs font-bold">EGP {money(product.price * quantity)}</span></div>)}</div><div className="my-4 border-t border-gray-200" /><div className="flex justify-between text-sm"><span>قيمة المنتجات</span><span>EGP {money(cartTotal)}</span></div><div className="mt-2 flex justify-between text-sm"><span>الشحن</span><span>{cartTotal >= 999 ? "مجاني" : "يؤكد بعد مراجعة العنوان"}</span></div><div className="my-4 border-t border-gray-200" /><div className="flex justify-between text-lg font-extrabold"><span>الإجمالي الحالي</span><span>EGP {money(cartTotal)}</span></div><p className="mt-2 text-xs leading-5 text-gray-500">الشحن مجاني للطلبات من 999 جنيه. تكلفة التوصيل للطلبات الأقل ستظهر بعد تأكيد العنوان.</p><button disabled={saving} className="cursor-pointer mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gray-950 font-bold text-white transition hover:bg-gray-700 disabled:opacity-50 hover:brightness-95 !text-white"><FiPhone />{saving ? "جاري حفظ الطلب..." : "تأكيد الطلب عند الاستلام"}</button>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<p className="mt-3 text-center text-[11px] text-gray-500">بعد تأكيد الطلب هيفتح واتساب برسالة الطلب جاهزة للإرسال.</p></aside>
+        <aside className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="text-lg font-bold">ملخص الطلب</h2><div className="mt-3 grid gap-3">{cart.map(({ product, size, color, quantity }) => <div key={`${product.id}-${size}-${color ?? ""}`} className="flex items-center gap-3"><div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-gray-100"><Image src={getProductColorImage(product, color)} alt={getProductColorName(product, color)} fill sizes="56px" className="object-contain" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{getProductColorName(product, color)}</p><p className="text-xs text-gray-500">{[size && `مقاس ${size}`, color && `اللون ${color}`, quantity > 1 && `الكمية ${quantity}`].filter(Boolean).join(" · ")}</p></div><span className="text-xs font-bold">EGP {money(product.price * quantity)}</span></div>)}</div><div className="my-4 border-t border-gray-200" /><div className="flex justify-between text-sm"><span>قيمة المنتجات</span><span>EGP {money(cartTotal)}</span></div><div className="mt-2 flex justify-between text-sm"><span>الشحن</span><span>{cartTotal >= 999 ? "مجاني" : "يؤكد بعد مراجعة العنوان"}</span></div><div className="my-4 border-t border-gray-200" /><div className="flex justify-between text-lg font-extrabold"><span>الإجمالي الحالي</span><span>EGP {money(cartTotal)}</span></div><p className="mt-2 text-xs leading-5 text-gray-500">الشحن مجاني للطلبات من 999 جنيه. تكلفة التوصيل للطلبات الأقل ستظهر بعد تأكيد العنوان.</p><button disabled={saving} className="cursor-pointer mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gray-950 font-bold text-white transition hover:bg-gray-700 disabled:opacity-50 hover:brightness-95 !text-white"><FiPhone />{saving ? "جاري حفظ الطلب..." : "تأكيد الطلب عند الاستلام"}</button>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<p className="mt-3 text-center text-[11px] text-gray-500">سيتم إرسال بيانات الطلب للمتجر لمراجعتها وتأكيد التوصيل.</p></aside>
       </form>
     </main>
   );
