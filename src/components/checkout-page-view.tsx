@@ -44,7 +44,7 @@ export default function CheckoutPageView() {
     try {
       const previous = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) ?? "[]") as StoreOrder[];
       localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([order, ...previous]));
-      await fetch("/api/orders/whatsapp", {
+      await fetch("/api/orders/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: order.id, customer: order.customer, lines: order.lines.map(({ productId, size, color, quantity }) => ({ productId, size, color, quantity })) }),

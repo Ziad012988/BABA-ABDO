@@ -1,9 +1,8 @@
 import type { StoreOrder } from "./orders";
 
-export const STORE_WHATSAPP_NUMBER = "201123506524";
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 
-export function buildWhatsAppOrderMessage(order: StoreOrder): string {
+export function buildOrderNotificationMessage(order: StoreOrder): string {
   const customerLines = [
     "بيانات العميل:",
     `الاسم: ${order.customer.name}`,
