@@ -53,7 +53,7 @@ export const catalogData = {
       rating: "4.8",
       description:
         "هودي Fear of God Essentials بغطاء رأس وجيب أمامي وطباعة بيضاء كبيرة على الصدر، متوفر بالبني والرمادي.",
-      sizes: ["S", "M", "L", "XL", "XXL"],
+      sizes: [ "M", "L", "XL", "XXL"],
       colors: [
         {
           name: "بني داكن",

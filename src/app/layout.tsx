@@ -7,12 +7,12 @@ import { StoreProvider } from "../components/store-provider";
 import { Toaster } from "react-hot-toast";
 
 export const metadata: Metadata = {
-  title: "باب أبدو | BABABDO",
+  title:"بابا عبدو | BABA-ABDO",
   description:
     "اكتشف مجموعة BABABDO من ملابس الرجال. اختار إطلالتك، مقاسك، وأضفها للسلة بسهولة.",
   applicationName: "BABABDO",
   openGraph: {
-    title: "باب أبدو | BABABDO",
+    title: "بابا عبدو | BABA-ABDO",
     description: "ملابس رجالي بأسلوب BABABDO.",
     locale: "ar_EG",
     type: "website",
