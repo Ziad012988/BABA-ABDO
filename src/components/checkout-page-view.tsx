@@ -83,19 +83,22 @@ export default function CheckoutPageView() {
       return;
     }
 
-    let notificationSent = false;
-    try {
-      const notificationResponse = await fetch("/api/orders/notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: order.id, customer: order.customer, lines: order.lines.map(({ productId, size, color, quantity }) => ({ productId, size, color, quantity })) }),
-      });
-      const notificationResult = await notificationResponse.json().catch(() => null) as { sent?: boolean } | null;
-      notificationSent = notificationResponse.ok && notificationResult?.sent === true;
-    } catch {
-      notificationSent = false;
-    }
-    try { sessionStorage.setItem(`bababdo-notification-${orderId}`, notificationSent ? "sent" : "failed"); } catch { /* session storage may be unavailable */ }
+    const whatsappMessage = [
+      "طلب جديد من BABABDO",
+      `رقم الطلب: ${order.id}`,
+      `الاسم: ${order.customer.name}`,
+      `رقم الموبايل: ${order.customer.phone}`,
+      `المحافظة: ${order.customer.city}`,
+      `العنوان: ${order.customer.address}`,
+      order.customer.notes ? `ملاحظات التوصيل: ${order.customer.notes}` : "",
+      "تفاصيل المنتجات:",
+      ...order.lines.map((line) => `• ${line.name} × ${line.quantity}${line.size ? ` | المقاس: ${line.size}` : ""}${line.color ? ` | اللون: ${line.color}` : ""} — EGP ${money(line.price * line.quantity)}`),
+      `قيمة المنتجات: EGP ${money(order.subtotal)}`,
+      `الشحن: EGP ${money(order.shipping ?? 0)}`,
+      `الإجمالي شامل الشحن: EGP ${money(order.total ?? order.subtotal)}`,
+      "الدفع عند الاستلام",
+    ].filter(Boolean).join("\n");
+    window.open(`https://wa.me/201123506524?text=${encodeURIComponent(whatsappMessage)}`, "_blank", "noopener,noreferrer");
     clearCart();
     router.push(`/order-confirmation/${orderId}`);
   }
