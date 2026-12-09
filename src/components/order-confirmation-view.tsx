@@ -116,8 +116,9 @@ export default function OrderConfirmationView({
           </div>
           <div className="mt-2 flex justify-between text-sm">
             <span>التوصيل</span>
-            <span>يؤكد قبل التوصيل</span>
+            <span>{order.shipping === null ? "يؤكد قبل التوصيل" : `EGP ${money(order.shipping)}`}</span>
           </div>
+          {order.total !== null && <div className="mt-2 flex justify-between text-lg font-extrabold"><span>الإجمالي</span><span>EGP {money(order.total)}</span></div>}
           <div className="mt-3 flex justify-between text-lg font-extrabold">
             <span>الدفع</span>
             <span>عند الاستلام</span>

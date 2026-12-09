@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getProductColorImage, getProductColorName, products } from "../../../../data/store-data";
 import { buildOrderNotificationMessage } from "../../../../data/order-notification";
 import { EGYPTIAN_GOVERNORATES, isValidCustomerName, normalizeEgyptianMobileNumber } from "../../../../data/customer-validation";
+import { getShippingPrice } from "../../../../data/shipping";
 
 export const runtime = "nodejs";
 const attempts = new Map<string, { count: number; expiresAt: number }>();
@@ -65,7 +66,7 @@ function normalizeOrder(value: unknown) {
     });
   }
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-  const shipping = null;
+  const shipping = getShippingPrice(city as (typeof EGYPTIAN_GOVERNORATES)[number]);
   return {
     id,
     createdAt: new Date().toISOString(),
@@ -74,7 +75,7 @@ function normalizeOrder(value: unknown) {
     lines,
     subtotal,
     shipping,
-    total: null,
+    total: subtotal + shipping,
   };
 }
 

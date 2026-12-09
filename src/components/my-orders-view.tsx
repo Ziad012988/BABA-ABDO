@@ -83,7 +83,7 @@ export default function MyOrdersView() {
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
                 <span className="text-sm text-gray-600">
-                  الدفع عند الاستلام · EGP {money(order.subtotal)} قبل الشحن
+                  الدفع عند الاستلام · EGP {money(order.total ?? order.subtotal)}{order.total === null ? " قبل الشحن" : " شامل الشحن"}
                 </span>
                 <Link
                   href={`/order-confirmation/${order.id}`}
