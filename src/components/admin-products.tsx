@@ -61,6 +61,7 @@ export function ProductEditor({ productId }: { productId?: string }) {
   const [loading, setLoading] = useState(Boolean(productId));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [colors, setColors] = useState<ProductColor[]>([]);
   const [fields, setFields] = useState({ id: "", name: "", nameEn: "", categoryId: "", price: "", oldPrice: "", rating: "", discount: "", description: "", image: "", images: "", sizes: "", collections: "", stock: "", isActive: true });
   useEffect(() => {
     let mounted = true;
