@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useActionState } from "react";
 import { FiLock, FiLogIn } from "react-icons/fi";
 import { loginAdmin } from "../../../lib/auth/actions";
@@ -90,6 +91,12 @@ export default function AdminLoginPage() {
             <FiLogIn />
             {pending ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           </button>
+          <Link
+            href="/admin/forgot-password"
+            className="mx-auto cursor-pointer text-sm font-semibold text-gray-600 underline-offset-4 hover:text-black hover:underline"
+          >
+            نسيت كلمة المرور؟
+          </Link>
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
             <FiLock />
             الدخول للمسؤولين المضافين يدويًا فقط

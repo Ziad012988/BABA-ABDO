@@ -3,6 +3,7 @@ import "./globals.css";
 import StorefrontShell from "../components/storefront-shell";
 import { Toaster } from "react-hot-toast";
 import { absoluteUrl, siteUrl } from "../lib/seo";
+import RecoveryRedirect from "../components/recovery-redirect";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <StorefrontShell>
           {children}
         </StorefrontShell>
+        <RecoveryRedirect />
         <Toaster position="top-center" toastOptions={{ duration: 2500 }} />
       </body>
     </html>
