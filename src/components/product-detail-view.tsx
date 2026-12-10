@@ -108,6 +108,7 @@ export default function ProductDetailView({
               src={activeImage}
               alt={displayName}
               fill
+              unoptimized
               priority
               sizes="(max-width: 760px) 92vw, 48vw"
               className="object-contain p-3"
@@ -145,6 +146,7 @@ export default function ProductDetailView({
                     src={image}
                     alt=""
                     fill
+                    unoptimized
                     sizes="76px"
                     className="object-contain p-1"
                   />
@@ -287,6 +289,7 @@ export default function ProductDetailView({
                   src={item.image}
                   alt={item.name}
                   fill
+                  unoptimized
                   sizes="(max-width: 640px) 44vw, 30vw"
                   className="object-contain p-2 transition group-hover:scale-105"
                 />

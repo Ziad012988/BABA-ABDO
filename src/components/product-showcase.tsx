@@ -68,6 +68,7 @@ function ProductDetails({
             src={activeImage}
             alt={displayName}
             fill
+            unoptimized
             sizes="(max-width: 640px) 90vw, 45vw"
             className="object-contain p-2"
           />
@@ -178,6 +179,7 @@ function ProductCard({
           src={product.image}
           alt={product.name}
           fill
+          unoptimized
           sizes="(max-width: 640px) 46vw, (max-width: 1000px) 30vw, 24vw"
           className="object-contain p-2 transition duration-300 group-hover:scale-[1.03]"
         />
