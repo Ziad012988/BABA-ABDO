@@ -223,6 +223,8 @@ export default function ProductShowcase({
   initialCategories?: Category[];
 }) {
   const {
+    catalogProducts,
+    catalogCategories,
     activeCategory,
     favorites,
     searchQuery,
@@ -230,6 +232,11 @@ export default function ProductShowcase({
     setActiveCategory,
     setSearchQuery,
   } = useStore();
+  const products = catalogProducts ?? initialProducts;
+  const categories = catalogCategories ?? initialCategories;
+  const selectedLiveProduct = selectedProduct
+    ? products.find((product) => product.id === selectedProduct.id) ?? null
+    : null;
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [buyNowIntent, setBuyNowIntent] = useState(false);
   const isFavoritesView = view === "favorites";
@@ -238,7 +245,7 @@ export default function ProductShowcase({
   const categoryFilter = view === "home" || view === "all" ? activeCategory : null;
   const filteredProducts = useMemo(
     () =>
-      initialProducts.filter((product) => {
+      products.filter((product) => {
         const matchesCategory =
           !categoryFilter || product.category === categoryFilter;
         const matchesFavorite =
@@ -254,7 +261,7 @@ export default function ProductShowcase({
             .includes(searchQuery.trim().toLocaleLowerCase("ar"));
         return matchesCategory && matchesFavorite && matchesDiscount && matchesNewCollection && matchesSearch;
       }),
-    [categoryFilter, favorites, initialProducts, isDiscountedView, isFavoritesView, isNewCollectionView, searchQuery],
+    [categoryFilter, favorites, products, isDiscountedView, isFavoritesView, isNewCollectionView, searchQuery],
   );
 
   const displayedProducts = view === "home" ? filteredProducts.slice(0, 4) : filteredProducts;
@@ -269,7 +276,7 @@ export default function ProductShowcase({
           : isNewCollectionView
             ? "New Collection"
             : categoryFilter
-          ? (initialCategories.find((category) => category.id === categoryFilter)
+          ? (categories.find((category) => category.id === categoryFilter)
               ?.nameAr ?? "المنتجات")
           : "أحدث المنتجات";
   const SectionHeading = view === "home" ? "h2" : "h1";
@@ -388,11 +395,11 @@ export default function ProductShowcase({
           )}
         </div>
       )}
-      {selectedProduct && (
+      {selectedLiveProduct && (
         <ProductDetails
-          key={selectedProduct.id}
-          product={selectedProduct}
-          categories={initialCategories}
+          key={selectedLiveProduct.id}
+          product={selectedLiveProduct}
+          categories={categories}
           onClose={() => setSelectedProduct(null)}
           buyNow={buyNowIntent}
         />

@@ -18,16 +18,20 @@ import { useStore } from "./store-provider";
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 
 export default function ProductDetailView({
-  product,
-  categories,
-  allProducts,
+  product: initialProduct,
+  categories: initialCategories,
+  allProducts: initialProducts,
 }: {
   product: Product;
   categories: Category[];
   allProducts: Product[];
 }) {
   const router = useRouter();
-  const { addToCart } = useStore();
+  const { addToCart, catalogProducts, catalogCategories } = useStore();
+  const liveProduct = catalogProducts?.find((item) => item.id === initialProduct.id);
+  const product = liveProduct ?? initialProduct;
+  const categories = catalogCategories ?? initialCategories;
+  const allProducts = catalogProducts ?? initialProducts;
   const productImages = [
     ...new Set([
       product.image,
@@ -48,6 +52,15 @@ export default function ProductDetailView({
   const [quantity, setQuantity] = useState(1);
   const category = categories.find((item) => item.id === product.category);
   const related = allProducts.filter((item) => item.id !== product.id).slice(0, 3);
+
+  if (catalogProducts && !liveProduct) {
+    return (
+      <main className="mx-auto max-w-[1180px] px-6 py-20 text-center" dir="rtl">
+        <h1 className="text-2xl font-bold">المنتج لم يعد متاحًا</h1>
+        <Link href="/products" className="mt-5 inline-flex rounded-full bg-black px-6 py-3 font-bold text-white">عرض المنتجات</Link>
+      </main>
+    );
+  }
 
   function addSelectionToCart() {
     for (let index = 0; index < quantity; index += 1) {

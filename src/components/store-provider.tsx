@@ -9,9 +9,12 @@ import {
   type ReactNode,
 } from "react";
 import { products, type Product } from "../data/store-data";
+import type { Category } from "../data/store-data";
 
 type CartLine = { product: Product; size: string; color?: string; quantity: number };
 type StoreContextValue = {
+  catalogProducts: Product[] | null;
+  catalogCategories: Category[] | null;
   cart: CartLine[];
   cartCount: number;
   cartTotal: number;
@@ -36,6 +39,7 @@ const CART_KEY = "bababdo-cart-v1";
 const FAVORITES_KEY = "bababdo-favorites-v1";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const [catalog, setCatalog] = useState<{ products: Product[]; categories: Category[] } | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -43,6 +47,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [showFavorites, setShowFavorites] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    let busy = false;
+    const refreshCatalog = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const response = await fetch("/api/catalog", { cache: "no-store" });
+        if (!response.ok) return;
+        const nextCatalog = await response.json() as { products: Product[]; categories: Category[] };
+        if (mounted && Array.isArray(nextCatalog.products) && Array.isArray(nextCatalog.categories)) {
+          setCatalog((current) =>
+            current && JSON.stringify(current) === JSON.stringify(nextCatalog)
+              ? current
+              : nextCatalog,
+          );
+        }
+      } catch {
+        // Keep the last server-rendered catalog if the network is temporarily unavailable.
+      } finally {
+        busy = false;
+      }
+    };
+    void refreshCatalog();
+    const interval = window.setInterval(refreshCatalog, 5000);
+    const onFocus = () => void refreshCatalog();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      mounted = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -76,8 +114,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
   }, [cart, favorites, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated || !catalog) return;
+    const available = new Map(catalog.products.map((product) => [product.id, product]));
+    setCart((current) => {
+      let changed = false;
+      const next = current.flatMap((line) => {
+        const product = available.get(line.product.id);
+        if (!product) {
+          changed = true;
+          return [];
+        }
+        if (JSON.stringify(line.product) === JSON.stringify(product)) return [line];
+        changed = true;
+        return [{ ...line, product }];
+      });
+      return changed ? next : current;
+    });
+  }, [catalog, hydrated]);
+
   const value = useMemo<StoreContextValue>(
     () => ({
+      catalogProducts: catalog?.products ?? null,
+      catalogCategories: catalog?.categories ?? null,
       cart,
       cartCount: cart.reduce((sum, line) => sum + line.quantity, 0),
       cartTotal: cart.reduce(
@@ -132,7 +191,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       activeCategory,
       setActiveCategory,
     }),
-    [activeCategory, cart, cartOpen, favorites, searchQuery, showFavorites],
+    [activeCategory, cart, cartOpen, favorites, searchQuery, showFavorites, catalog],
   );
 
   return (
