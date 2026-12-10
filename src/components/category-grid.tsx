@@ -5,7 +5,8 @@ import { categories as defaultCategories, type Category } from "../data/store-da
 import { useStore } from "./store-provider";
 
 export default function CategoryGrid({ showTitle = false, compact = false, categories = defaultCategories }: { showTitle?: boolean; compact?: boolean; categories?: Category[] }) {
-  const { activeCategory, setActiveCategory, setShowFavorites } = useStore();
+  const { activeCategory, catalogCategories, setActiveCategory, setShowFavorites } = useStore();
+  const displayedCategories = catalogCategories ?? categories;
 
   function chooseCategory(id: string) {
     setShowFavorites(false);
@@ -23,7 +24,7 @@ export default function CategoryGrid({ showTitle = false, compact = false, categ
     >
       {showTitle && <h2 className="mb-4 text-2xl font-extrabold max-[640px]:text-xl">تسوق حسب القسم</h2>}
       <div className={compact ? "flex flex-wrap gap-2" : "grid grid-cols-6 gap-3 max-[900px]:grid-cols-3 max-[500px]:grid-cols-2"}>
-        {categories.map((category) => (
+        {displayedCategories.map((category) => (
           <button
             key={category.id}
             onClick={() => chooseCategory(category.id)}

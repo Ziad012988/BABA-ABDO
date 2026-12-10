@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readCatalog } from "../../../data/server-catalog";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   try {
