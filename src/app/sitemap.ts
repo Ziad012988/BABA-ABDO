@@ -1,8 +1,19 @@
 import type { MetadataRoute } from "next";
-import { products } from "../data/store-data";
+import { products as bundledProducts } from "../data/store-data";
+import { readCatalog } from "../data/server-catalog";
 import { productImageUrls, siteUrl } from "../lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  let products = bundledProducts;
+
+  try {
+    products = (await readCatalog()).products;
+  } catch (error) {
+    console.error("Could not load the live catalog for the sitemap", error);
+  }
+
   const productPages: MetadataRoute.Sitemap = products.map((product) => ({
     url: `${siteUrl}/products/${product.id}`,
     changeFrequency: "weekly",
