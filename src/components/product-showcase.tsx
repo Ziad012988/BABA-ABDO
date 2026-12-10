@@ -251,7 +251,7 @@ export default function ProductShowcase({
   const isFavoritesView = view === "favorites";
   const isDiscountedView = view === "discounted";
   const isNewCollectionView = view === "new-collection";
-  const categoryFilter = view === "home" ? activeCategory : view === "all" ? initialCategory ?? activeCategory : null;
+  const categoryFilter = view === "home" ? null : view === "all" ? initialCategory ?? activeCategory : null;
   const filteredProducts = useMemo(
     () =>
       products.filter((product) => {

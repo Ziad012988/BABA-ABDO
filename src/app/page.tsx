@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BenefitsBar from "../components/benefits-bar";
+import CategoryGrid from "../components/category-grid";
 import HeroBanner from "../components/hero-banner";
 import ProductShowcase from "../components/product-showcase";
 import PromoBanners from "../components/promo-banners";
@@ -16,6 +17,7 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-[#f7f7f6] text-gray-950">
       <HeroBanner />
+      <CategoryGrid showTitle categories={categories} />
       <ProductShowcase initialProducts={products} initialCategories={categories} />
       <PromoBanners />
       <BenefitsBar />
