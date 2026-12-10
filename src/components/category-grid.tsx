@@ -42,6 +42,7 @@ export default function CategoryGrid({ showTitle = false, compact = false, categ
                 src={category.image}
                 alt={category.nameAr}
                 fill
+                unoptimized
                 sizes="(max-width: 500px) 45vw, (max-width: 900px) 28vw, 16vw"
                 className="object-contain p-1 transition duration-300 group-hover:scale-105"
               />
