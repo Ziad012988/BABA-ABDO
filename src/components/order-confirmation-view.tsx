@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FiCheckCircle, FiPackage } from "react-icons/fi";
 import { ORDER_STATUS_CLASSES, ORDER_STATUS_LABELS, ORDERS_STORAGE_KEY, type OrderStatus, type StoreOrder } from "../data/orders";
+import { trackMetaEvent } from "../lib/meta-pixel";
 
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
@@ -36,6 +37,25 @@ export default function OrderConfirmationView({
       active = false;
     };
   }, [orderId]);
+
+  useEffect(() => {
+    if (!order) return;
+    const purchaseKey = `bababdo-meta-purchase-${order.id}`;
+    try {
+      if (localStorage.getItem(purchaseKey)) return;
+      trackMetaEvent("Purchase", {
+        content_ids: [...new Set(order.lines.map((line) => line.productId))],
+        content_type: "product",
+        currency: "EGP",
+        num_items: order.lines.reduce((sum, line) => sum + line.quantity, 0),
+        order_id: order.id,
+        value: Number(order.total ?? order.subtotal ?? 0),
+      });
+      localStorage.setItem(purchaseKey, "1");
+    } catch {
+      // Tracking is optional; order confirmation must work even if browser storage is disabled.
+    }
+  }, [order]);
 
   useEffect(() => {
     if (!order) return;

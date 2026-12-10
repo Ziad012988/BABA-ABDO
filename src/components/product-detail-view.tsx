@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiArrowLeft,
   FiMinus,
@@ -14,6 +14,7 @@ import {
 import toast from "react-hot-toast";
 import { getProductColorImage, type Category, type Product } from "../data/store-data";
 import { useStore } from "./store-provider";
+import { trackMetaEvent } from "../lib/meta-pixel";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 
@@ -55,6 +56,16 @@ export default function ProductDetailView({
   const quantityLimit = stockRemaining == null ? 10 : stockRemaining;
   const category = categories.find((item) => item.id === product.category);
   const related = allProducts.filter((item) => item.id !== product.id).slice(0, 3);
+
+  useEffect(() => {
+    trackMetaEvent("ViewContent", {
+      content_ids: [product.id],
+      content_name: displayName,
+      content_type: "product",
+      currency: "EGP",
+      value: product.price,
+    });
+  }, [displayName, product.id, product.price]);
 
   if (catalogProducts && !liveProduct) {
     return (

@@ -11,6 +11,7 @@ import {
 import { products, type Product } from "../data/store-data";
 import type { Category } from "../data/store-data";
 import { createClient as createSupabaseBrowserClient } from "../lib/supabase/client";
+import { trackMetaEvent } from "../lib/meta-pixel";
 
 type CartLine = { product: Product; size: string; color?: string; quantity: number };
 type StoreContextValue = {
@@ -160,12 +161,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ),
       cartOpen,
       setCartOpen,
-      addToCart: (product, size, color) =>
+      addToCart: (product, size, color) => {
+        const productQuantity = cart
+          .filter((line) => line.product.id === product.id)
+          .reduce((sum, line) => sum + line.quantity, 0);
+        if (product.stock != null && productQuantity >= product.stock) return;
         setCart((current) => {
-          const productQuantity = current
-            .filter((line) => line.product.id === product.id)
-            .reduce((sum, line) => sum + line.quantity, 0);
-          if (product.stock != null && productQuantity >= product.stock) return current;
           const found = current.find(
             (line) => line.product.id === product.id && line.size === size && line.color === color,
           );
@@ -176,7 +177,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   : line,
               )
             : [...current, { product, size, color, quantity: 1 }];
-        }),
+        });
+        trackMetaEvent("AddToCart", {
+          content_ids: [product.id],
+          content_name: product.name,
+          content_type: "product",
+          currency: "EGP",
+          value: product.price,
+        });
+      },
       updateQuantity: (productId, size, quantity, color) =>
         setCart((current) => {
           if (quantity < 1) return current.filter(
