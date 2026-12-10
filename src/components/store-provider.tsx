@@ -10,6 +10,7 @@ import {
 } from "react";
 import { products, type Product } from "../data/store-data";
 import type { Category } from "../data/store-data";
+import { createClient as createSupabaseBrowserClient } from "../lib/supabase/client";
 
 type CartLine = { product: Product; size: string; color?: string; quantity: number };
 type StoreContextValue = {
@@ -51,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
     let busy = false;
+    let supabase: ReturnType<typeof createSupabaseBrowserClient> | null = null;
     const refreshCatalog = async () => {
       if (busy) return;
       busy = true;
@@ -75,10 +77,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const interval = window.setInterval(refreshCatalog, 5000);
     const onFocus = () => void refreshCatalog();
     window.addEventListener("focus", onFocus);
+    try {
+      supabase = createSupabaseBrowserClient();
+      supabase
+        .channel("storefront-catalog-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "products" }, refreshCatalog)
+        .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, refreshCatalog)
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") void refreshCatalog();
+        });
+    } catch {
+      // The periodic no-cache fetch remains available when Realtime is not configured.
+    }
     return () => {
       mounted = false;
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocus);
+      if (supabase) void supabase.removeAllChannels();
     };
   }, []);
 
