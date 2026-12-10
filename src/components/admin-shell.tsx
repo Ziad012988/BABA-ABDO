@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { FiBarChart2, FiBox, FiChevronLeft, FiGrid, FiLogOut, FiMenu, FiPackage, FiSettings, FiShoppingBag, FiUsers, FiX } from "react-icons/fi";
+import { FiBarChart2, FiBox, FiChevronLeft, FiGrid, FiLogOut, FiMenu, FiPackage, FiSettings, FiUsers, FiX } from "react-icons/fi";
+import AdminAlertCenter from "./admin-alert-center";
 import { logoutAdmin } from "../lib/auth/actions";
 
 const navigation = [
@@ -53,7 +54,7 @@ export default function AdminShell({ children, admin }: { children: ReactNode; a
             <div className="relative w-full max-w-[420px]"><input aria-label="بحث" placeholder="ابحث هنا..." className="h-10 w-full rounded-full border-0 bg-gray-100 px-4 text-sm outline-none transition focus:ring-2 focus:ring-gray-300" /></div>
           </div>
           <h1 className="mr-auto text-lg font-extrabold lg:mr-0">{title}</h1>
-          <Link href="/admin/dashboard/orders?status=pending" aria-label="الطلبات الجديدة" className="relative grid size-10 place-items-center rounded-full text-lg transition hover:bg-gray-100"><FiShoppingBag /><span className="absolute right-2 top-2 size-2 rounded-full bg-red-500 ring-2 ring-white" /></Link>
+          <AdminAlertCenter />
           <div className="flex items-center gap-2 border-r border-gray-200 pr-3"><span className="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-bold text-white">{admin.display_name.trim().charAt(0) || "B"}</span><div className="hidden min-w-0 sm:block"><p className="max-w-36 truncate text-xs font-bold">{admin.display_name}</p><p className="text-[10px] text-gray-500">مدير المتجر</p></div></div>
           <span className="hidden rounded-lg border border-gray-200 px-2 py-1 text-[11px] font-bold text-gray-500 xl:inline">AR</span>
         </header>

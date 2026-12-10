@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiActivity, FiBox, FiEye, FiPackage, FiShoppingBag, FiUsers } from "react-icons/fi";
+import { FiActivity, FiBox, FiEye, FiPackage, FiShoppingBag, FiTrendingUp, FiUsers } from "react-icons/fi";
 import { PageHeading, StatCard, adminCard, formatDate, formatMoney, OrderStatusBadge } from "../../../components/admin-ui";
 import { requireAdmin } from "../../../lib/auth/admin";
 
@@ -13,21 +13,28 @@ type Overview = {
   best_sellers: { name: string; quantity: number; revenue: number }[];
   most_viewed: { product_id: string; views: number }[];
 };
+type DashboardMetrics = { unique_visitors: number; active_customers_30d: number; new_customers_month: number; repeat_customers: number; delivered_net_revenue: number };
 
 export default async function AdminOverviewPage() {
   const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.rpc("admin_dashboard_overview");
+  const [{ data, error }, { data: metricsData, error: metricsError }] = await Promise.all([
+    supabase.rpc("admin_dashboard_overview"),
+    supabase.rpc("admin_dashboard_metrics"),
+  ]);
   const overview = data as Overview | null;
+  const metrics = metricsData as DashboardMetrics | null;
   return <div dir="rtl">
     <PageHeading title="نظرة عامة" description="أداء BABABDO من بيانات المتجر المسجلة." action={<span className="rounded-full border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-500">آخر 14 يومًا · بيانات فعلية</span>} />
-    {error || !overview ? <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950"><strong>لوحة الأرقام لم تُجهز بعد.</strong><p>شغّل migration لوحة الإدارة في Supabase، ثم استورد كتالوج المنتجات. لن تظهر أرقام تجريبية هنا.</p><p className="mt-1 text-xs text-amber-800">{error?.message ?? "تعذر تحميل ملخص المتجر."}</p></div> : <>
-      <div className="grid grid-cols-6 gap-3 max-[1200px]:grid-cols-3 max-[650px]:grid-cols-2">
-        <StatCard label="إجمالي الزيارات" value={overview.totals.visits.toLocaleString("en-EG")} detail="زيارات مسجلة بدون بيانات شخصية" icon={<FiEye/>} />
+    {error || metricsError || !overview || !metrics ? <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950"><strong>لوحة الأرقام لم تُجهز بعد.</strong><p>شغّل migrations لوحة الإدارة والتحليلات في Supabase، ثم استورد كتالوج المنتجات.</p><p className="mt-1 text-xs text-amber-800">{error?.message ?? metricsError?.message ?? "تعذر تحميل ملخص المتجر."}</p></div> : <>
+      <div className="grid grid-cols-4 gap-3 max-[1000px]:grid-cols-3 max-[650px]:grid-cols-2">
+        <StatCard label="الزوار الفريدون" value={metrics.unique_visitors.toLocaleString("en-EG")} detail={`${overview.totals.visits.toLocaleString("en-EG")} مشاهدة صفحة · دون بيانات شخصية`} icon={<FiEye/>} />
         <StatCard label="إجمالي الطلبات" value={overview.totals.orders.toLocaleString("en-EG")} detail={`${overview.totals.delivered_orders} تم تسليمها`} icon={<FiShoppingBag/>} tone="blue" />
-        <StatCard label="إيراد الطلبات المسلمة" value={formatMoney(overview.totals.delivered_revenue)} detail="الطلبات المسلمة فقط" icon={<FiActivity/>} tone="green" />
+        <StatCard label="إجمالي التحصيل" value={formatMoney(overview.totals.delivered_revenue)} detail="يشمل الشحن · الطلبات المسلمة" icon={<FiActivity/>} tone="green" />
+        <StatCard label="صافي المبيعات" value={formatMoney(metrics.delivered_net_revenue)} detail="قيمة المنتجات دون الشحن" icon={<FiTrendingUp/>} tone="green" />
         <StatCard label="طلبات جديدة" value={overview.totals.pending_orders.toLocaleString("en-EG")} detail="بانتظار متابعة المتجر" icon={<FiPackage/>} tone="amber" />
         <StatCard label="المنتجات النشطة" value={overview.totals.products.toLocaleString("en-EG")} detail="المعروضة في المتجر" icon={<FiBox/>} />
-        <StatCard label="العملاء" value={overview.totals.customers.toLocaleString("en-EG")} detail="عملاء لديهم طلبات" icon={<FiUsers/>} />
+        <StatCard label="العملاء" value={overview.totals.customers.toLocaleString("en-EG")} detail={`${metrics.active_customers_30d} نشط · ${metrics.new_customers_month} جديد هذا الشهر`} icon={<FiUsers/>} />
+        <StatCard label="عملاء متكررون" value={metrics.repeat_customers.toLocaleString("en-EG")} detail="أتموا أكثر من طلب غير ملغي" icon={<FiUsers/>} tone="blue" />
       </div>
 
       <div className="mt-4 grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] gap-4 max-[950px]:grid-cols-1">
