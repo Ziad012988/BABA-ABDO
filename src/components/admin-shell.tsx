@@ -51,9 +51,11 @@ export default function AdminShell({ children, admin }: { children: ReactNode; a
         <header className="sticky top-0 z-30 flex h-[68px] items-center gap-4 border-b border-black/5 bg-white/90 px-5 backdrop-blur-xl max-[640px]:px-3">
           <button onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} className="grid size-10 cursor-pointer place-items-center rounded-xl border border-gray-200 bg-white text-gray-800 lg:hidden">{menuOpen ? <FiX /> : <FiMenu />}</button>
           <h1 className="mr-auto text-lg font-extrabold lg:mr-0">{title}</h1>
-          <AdminAlertCenter />
-          <div className="flex items-center gap-2 border-r border-gray-200 pr-3"><span className="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-bold text-white">{admin.display_name.trim().charAt(0) || "B"}</span><div className="hidden min-w-0 sm:block"><p className="max-w-36 truncate text-xs font-bold">{admin.display_name}</p><p className="text-[10px] text-gray-500">مدير المتجر</p></div></div>
-          <span className="hidden rounded-lg border border-gray-200 px-2 py-1 text-[11px] font-bold text-gray-500 xl:inline">AR</span>
+          <div className="mr-0 flex items-center gap-4 lg:mr-auto">
+            <AdminAlertCenter />
+            <div className="flex items-center gap-2 border-r border-gray-200 pr-3"><span className="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-bold text-white">{admin.display_name.trim().charAt(0) || "B"}</span><div className="hidden min-w-0 sm:block"><p className="max-w-36 truncate text-xs font-bold">{admin.display_name}</p><p className="text-[10px] text-gray-500">مدير المتجر</p></div></div>
+            <span className="hidden rounded-lg border border-gray-200 px-2 py-1 text-[11px] font-bold text-gray-500 xl:inline">AR</span>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-[1550px] p-6 max-[640px]:p-4">{children}</main>
       </div>
