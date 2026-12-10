@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FiPackage } from "react-icons/fi";
-import { ORDERS_STORAGE_KEY, type StoreOrder } from "../data/orders";
+import { ORDER_STATUS_CLASSES, ORDER_STATUS_LABELS, ORDERS_STORAGE_KEY, type OrderStatus, type StoreOrder } from "../data/orders";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 
@@ -23,6 +23,41 @@ export default function MyOrdersView() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!loaded || !orders.length) return;
+    let active = true;
+    const refreshStatuses = async () => {
+      try {
+        const response = await fetch("/api/orders/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({ orders: orders.map((order) => ({ orderNumber: order.id, phone: order.customer.phone })) }),
+        });
+        if (!response.ok) return;
+        const result = await response.json() as { statuses?: { order_number: string; status: OrderStatus }[] };
+        if (!active || !Array.isArray(result.statuses)) return;
+        const statuses = new Map(result.statuses.map((item) => [item.order_number, item.status]));
+        setOrders((current) => {
+          let changed = false;
+          const next = current.map((order) => {
+            const status = statuses.get(order.id);
+            if (!status || order.status === status) return order;
+            changed = true;
+            return { ...order, status };
+          });
+          if (changed) localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(next));
+          return changed ? next : current;
+        });
+      } catch {
+        // Keep the locally saved order list visible if status lookup is temporarily unavailable.
+      }
+    };
+    void refreshStatuses();
+    const interval = window.setInterval(refreshStatuses, 10000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [loaded, orders]);
 
   return (
     <main
@@ -50,8 +85,8 @@ export default function MyOrdersView() {
                     {new Date(order.createdAt).toLocaleDateString("ar-EG")}
                   </p>
                 </div>
-                <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-900">
-                  تم الطلب
+                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${ORDER_STATUS_CLASSES[order.status ?? "pending"]}`}>
+                  {ORDER_STATUS_LABELS[order.status ?? "pending"]}
                 </span>
               </div>
               <div className="mt-4 flex flex-wrap gap-3">

@@ -9,7 +9,6 @@ import { ORDERS_STORAGE_KEY, type StoreOrder } from "../data/orders";
 import { EGYPTIAN_GOVERNORATES, isValidCustomerName, normalizeEgyptianMobileNumber } from "../data/customer-validation";
 import { getProductColorImage, getProductColorName } from "../data/store-data";
 import { getShippingPrice } from "../data/shipping";
-import { isSupabaseConfigured } from "../lib/supabase/config";
 import { useStore } from "./store-provider";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
@@ -84,8 +83,7 @@ export default function CheckoutPageView() {
       total: cartTotal + (shippingRates[selectedCity] ?? getShippingPrice(selectedCity as (typeof EGYPTIAN_GOVERNORATES)[number])),
     };
 
-    if (isSupabaseConfigured()) {
-      try {
+    try {
         const response = await fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -102,16 +100,16 @@ export default function CheckoutPageView() {
         }
         order = {
           ...order,
+          status: "pending",
           subtotal: Number(result.subtotal),
           shipping: Number(result.shipping_cost),
           total: Number(result.total),
           lines: result.items.map((item) => ({ productId: item.product_id ?? "removed-product", name: item.product_name_snapshot, image: item.product_image_snapshot, size: item.selected_size, color: item.selected_color || undefined, quantity: item.quantity, price: Number(item.unit_price_snapshot) })),
         };
-      } catch (submitError) {
+    } catch (submitError) {
         setError(submitError instanceof Error ? submitError.message : "تعذر تسجيل الطلب. حاول مرة أخرى.");
         setSaving(false);
         return;
-      }
     }
 
     try {
@@ -123,22 +121,6 @@ export default function CheckoutPageView() {
       return;
     }
 
-    const whatsappMessage = [
-      "طلب جديد من BABABDO",
-      `رقم الطلب: ${order.id}`,
-      `الاسم: ${order.customer.name}`,
-      `رقم الموبايل: ${order.customer.phone}`,
-      `المحافظة: ${order.customer.city}`,
-      `العنوان: ${order.customer.address}`,
-      order.customer.notes ? `ملاحظات التوصيل: ${order.customer.notes}` : "",
-      "تفاصيل المنتجات:",
-      ...order.lines.map((line) => `• ${line.name} × ${line.quantity}${line.size ? ` | المقاس: ${line.size}` : ""}${line.color ? ` | اللون: ${line.color}` : ""} — EGP ${money(line.price * line.quantity)}`),
-      `قيمة المنتجات: EGP ${money(order.subtotal)}`,
-      `الشحن: EGP ${money(order.shipping ?? 0)}`,
-      `الإجمالي شامل الشحن: EGP ${money(order.total ?? order.subtotal)}`,
-      "الدفع عند الاستلام",
-    ].filter(Boolean).join("\n");
-    window.open(`https://wa.me/201123506524?text=${encodeURIComponent(whatsappMessage)}`, "_blank", "noopener,noreferrer");
     clearCart();
     router.push(`/order-confirmation/${orderId}`);
   }
