@@ -10,11 +10,11 @@ export default function CategoryGrid({ showTitle = false, compact = false, categ
   const pathname = usePathname();
   const { activeCategory, catalogCategories, setActiveCategory, setShowFavorites } = useStore();
   const displayedCategories = catalogCategories ?? categories;
-  const activeSelection = selectedCategory ?? activeCategory;
+  const activeSelection = pathname === "/products" ? selectedCategory ?? activeCategory : null;
 
   function chooseCategory(id: string) {
     setShowFavorites(false);
-    const nextCategory = activeSelection === id ? null : id;
+    const nextCategory = pathname === "/products" && activeSelection === id ? null : id;
     setActiveCategory(nextCategory);
     const target = nextCategory ? `/products?category=${encodeURIComponent(nextCategory)}` : "/products";
     if (pathname === "/products" && (nextCategory ?? "") === (selectedCategory ?? "")) return;
