@@ -108,9 +108,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setCart(storedCart.flatMap((line) => {
           const product = products.find((item) => item.id === line.product.id) ?? line.product;
           if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) return [];
-          const color = product.colors?.some((option) => option.name === line.color)
-            ? line.color
-            : undefined;
+          const selectedColor = product.colors?.find((option) =>
+            option.hex.toLowerCase() === line.color?.toLowerCase() || option.name === line.color,
+          );
+          const color = selectedColor?.hex;
           return [{ ...line, product, color }];
         }));
       }

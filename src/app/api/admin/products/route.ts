@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApi } from "../../../../lib/auth/admin";
 
-const colorSchema = z.object({ name: z.string().trim().min(1).max(40), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/), image: z.string().max(1000).optional(), images: z.array(z.string().max(1000)).max(20).optional(), productName: z.string().max(120).optional(), description: z.string().max(1000).optional() });
+const colorSchema = z.object({ hex: z.string().regex(/^#[0-9a-fA-F]{6}$/), image: z.string().max(1000).optional(), images: z.array(z.string().max(1000)).max(20).optional(), productName: z.string().max(120).optional(), description: z.string().max(1000).optional() });
 const productSchema = z.object({
   id: z.string().trim().min(2).max(100).regex(/^[a-z0-9][a-z0-9-]*$/),
   name: z.string().trim().min(2).max(120),

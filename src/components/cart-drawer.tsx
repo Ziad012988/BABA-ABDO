@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FiMinus, FiPlus, FiShoppingBag, FiTrash2, FiX } from "react-icons/fi";
 import { getProductColorImage, getProductColorName } from "../data/store-data";
 import { useStore } from "./store-provider";
+import ColorSwatch from "./color-swatch";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 
@@ -94,7 +95,7 @@ export default function CartDrawer() {
                     </button>
                   </div>
                   {(size || color) && (
-                        <p className="mt-1 text-xs text-gray-500">{[size && `المقاس: ${size}`, color && `اللون: ${color}`].filter(Boolean).join(" · ")}</p>
+                        <p className="mt-1 flex items-center gap-2 text-xs text-gray-500">{size && `المقاس: ${size}`}<ColorSwatch color={color}/></p>
                       )}
                   <div className="mt-3 flex items-center justify-between">
                     <strong>EGP {money(product.price * quantity)}</strong>

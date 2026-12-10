@@ -41,13 +41,13 @@ export default function ProductDetailView({
     ]),
   ];
   const [selectedColor, setSelectedColor] = useState(
-    product.colors?.[0]?.name ?? "",
+    product.colors?.[0]?.hex ?? "",
   );
-  const selectedVariant = product.colors?.find((color) => color.name === selectedColor);
+  const selectedVariant = product.colors?.find((color) => color.hex.toLowerCase() === selectedColor.toLowerCase());
   const displayName = selectedVariant?.productName ?? product.name;
   const displayDescription = selectedVariant?.description ?? product.description;
   const [activeImage, setActiveImage] = useState(
-    getProductColorImage(product, product.colors?.[0]?.name),
+    getProductColorImage(product, product.colors?.[0]?.hex),
   );
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -135,7 +135,7 @@ export default function ProductDetailView({
                     const matchingColor = product.colors?.find(
                       (color) => color.image === image || color.images?.includes(image),
                     );
-                    if (matchingColor) setSelectedColor(matchingColor.name);
+                    if (matchingColor) setSelectedColor(matchingColor.hex);
                   }}
                   aria-label={
                     "عرض صورة " +
@@ -194,26 +194,25 @@ export default function ProductDetailView({
           {displayDescription?.trim() && <p className="mt-5 leading-7 text-gray-600">{displayDescription}</p>}
           {product.colors?.length ? (
             <fieldset className="mt-7">
-              <legend className="mb-3 font-bold">اختار اللون</legend>
+              <legend className="mb-3 font-bold">اختار درجة اللون</legend>
               <div className="flex flex-wrap gap-3">
                 {product.colors.map((color) => (
                   <button
-                    key={color.name}
+                    key={color.hex}
                     type="button"
-                    title={color.name}
-                    aria-label={`اللون ${color.name}`}
-                    aria-pressed={selectedColor === color.name}
+                    title={`درجة اللون ${color.hex}`}
+                    aria-label={`اختيار درجة اللون ${color.hex}`}
+                    aria-pressed={selectedColor === color.hex}
                     onClick={() => {
-                      setSelectedColor(color.name);
-                      setActiveImage(getProductColorImage(product, color.name));
+                      setSelectedColor(color.hex);
+                      setActiveImage(getProductColorImage(product, color.hex));
                     }}
-                    className={`cursor-pointer flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition hover:bg-gray-100 ${selectedColor === color.name ? "border-gray-950 ring-1 ring-gray-950" : "border-gray-300"}`}
+                    className={`cursor-pointer grid size-10 place-items-center rounded-full border transition hover:bg-gray-100 ${selectedColor === color.hex ? "border-gray-950 ring-1 ring-gray-950" : "border-gray-300"}`}
                   >
                     <span
-                      className="size-5 rounded-full border border-black/10"
+                      className="size-6 rounded-full border border-black/10"
                       style={{ backgroundColor: color.hex }}
                     />
-                    {color.name}
                   </button>
                 ))}
               </div>

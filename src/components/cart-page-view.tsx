@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { getProductColorImage, getProductColorName } from "../data/store-data";
 import { useStore } from "./store-provider";
+import ColorSwatch from "./color-swatch";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 
@@ -93,7 +94,7 @@ export default function CartPageView() {
                         {getProductColorName(product, color)}
                       </Link>
                       <p className="mt-1 text-xs text-gray-500">
-                        {size && `المقاس: ${size}`}{size && color ? " · " : ""}{color && `اللون: ${color}`}
+                        <span className="flex items-center gap-2">{size && `المقاس: ${size}`}<ColorSwatch color={color}/></span>
                       </p>
                     </div>
                     <button

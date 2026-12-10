@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const colorSchema = z.object({ name: z.string().trim().min(1).max(40), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/), image: z.string().max(1000).optional(), images: z.array(z.string().max(1000)).max(20).optional(), productName: z.string().max(120).optional(), description: z.string().max(1000).optional() });
+const colorSchema = z.object({ hex: z.string().regex(/^#[0-9a-fA-F]{6}$/), image: z.string().max(1000).optional(), images: z.array(z.string().max(1000)).max(20).optional(), productName: z.string().max(120).optional(), description: z.string().max(1000).optional() });
 export const productUpdateSchema = z.object({
   name: z.string().trim().min(2).max(120), nameEn: z.string().max(120).optional(), categoryId: z.string().max(80).nullable().optional(),
   price: z.number().nonnegative().max(1_000_000), oldPrice: z.number().positive().max(1_000_000).nullable().optional(), rating: z.string().max(10).optional(), discount: z.string().max(20).optional(),

@@ -26,12 +26,12 @@ function ProductDetails({
   const router = useRouter();
   const { addToCart } = useStore();
   const [size, setSize] = useState(product.sizes?.[0] ?? "");
-  const [color, setColor] = useState(product.colors?.[0]?.name ?? "");
-  const selectedVariant = product.colors?.find((option) => option.name === color);
+  const [color, setColor] = useState(product.colors?.[0]?.hex ?? "");
+  const selectedVariant = product.colors?.find((option) => option.hex.toLowerCase() === color.toLowerCase());
   const outOfStock = product.stock === 0;
   const displayName = selectedVariant?.productName ?? product.name;
   const displayDescription = selectedVariant?.description ?? product.description;
-  const [activeImage, setActiveImage] = useState(getProductColorImage(product, product.colors?.[0]?.name));
+  const [activeImage, setActiveImage] = useState(getProductColorImage(product, product.colors?.[0]?.hex));
   function add() {
     addToCart(product, size, color || undefined);
     onClose();
@@ -111,21 +111,22 @@ function ProductDetails({
           </fieldset>) : null}
           {product.colors?.length ? (
             <fieldset className="mt-5">
-              <legend className="mb-2 text-sm font-bold">اختار اللون</legend>
+              <legend className="mb-2 text-sm font-bold">اختار درجة اللون</legend>
               <div className="flex flex-wrap gap-2">
                 {product.colors.map((option) => (
                   <button
-                    key={option.name}
+                    key={option.hex}
                     type="button"
-                    aria-pressed={color === option.name}
+                    title={`درجة اللون ${option.hex}`}
+                    aria-label={`اختيار درجة اللون ${option.hex}`}
+                    aria-pressed={color === option.hex}
                     onClick={() => {
-                      setColor(option.name);
-                      setActiveImage(getProductColorImage(product, option.name));
+                      setColor(option.hex);
+                      setActiveImage(getProductColorImage(product, option.hex));
                     }}
-                    className={`cursor-pointer flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:bg-gray-100 ${color === option.name ? "border-gray-950 ring-1 ring-gray-950" : "border-gray-300"}`}
+                    className={`cursor-pointer grid size-9 place-items-center rounded-full border transition hover:bg-gray-100 ${color === option.hex ? "border-gray-950 ring-1 ring-gray-950" : "border-gray-300"}`}
                   >
-                    <span className="size-4 rounded-full border border-black/10" style={{ backgroundColor: option.hex }} />
-                    {option.name}
+                    <span className="size-5 rounded-full border border-black/10" style={{ backgroundColor: option.hex }} />
                   </button>
                 ))}
               </div>

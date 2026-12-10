@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { FiCheckCircle, FiPackage } from "react-icons/fi";
 import { ORDER_STATUS_CLASSES, ORDER_STATUS_LABELS, ORDERS_STORAGE_KEY, type OrderStatus, type StoreOrder } from "../data/orders";
 import { trackMetaEvent } from "../lib/meta-pixel";
+import ColorSwatch from "./color-swatch";
 
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
@@ -152,7 +153,7 @@ export default function OrderConfirmationView({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">{line.name}</p>
                 <p className="text-xs text-gray-500">
-                  {[line.size && `مقاس ${line.size}`, line.color && `لون ${line.color}`, `الكمية ${line.quantity}`].filter(Boolean).join(" · ")}
+                  <span className="flex items-center gap-2">{line.size && `مقاس ${line.size}`}<ColorSwatch color={line.color}/>{`الكمية ${line.quantity}`}</span>
                 </p>
               </div>
               <span className="text-sm font-semibold">

@@ -8,7 +8,7 @@ export type Category = {
 };
 
 export type CategoryId = Category["id"];
-export type ProductColor = { name: string; hex: string; image?: string; images?: string[]; productName?: string; description?: string };
+export type ProductColor = { name?: string; hex: string; image?: string; images?: string[]; productName?: string; description?: string };
 
 export type Product = {
   id: string;
@@ -28,13 +28,20 @@ export type Product = {
 };
 
 export const categories: Category[] = catalogData.categories as unknown as Category[];
-export const products: Product[] = catalogData.products as unknown as Product[];
-
-export function getProductColorName(product: Product, colorName?: string): string {
-  return product.colors?.find((color) => color.name === colorName)?.productName ?? product.name;
+function withoutColorNames(product: Product): Product {
+  return {
+    ...product,
+    colors: product.colors?.map(({ name: _legacyName, ...color }) => color),
+  };
 }
 
-export function getProductColorImage(product: Product, colorName?: string): string {
-  const color = product.colors?.find((option) => option.name === colorName);
+export const products: Product[] = (catalogData.products as unknown as Product[]).map(withoutColorNames);
+
+export function getProductColorName(product: Product, colorHex?: string): string {
+  return product.colors?.find((color) => color.hex.toLowerCase() === colorHex?.toLowerCase())?.productName ?? product.name;
+}
+
+export function getProductColorImage(product: Product, colorHex?: string): string {
+  const color = product.colors?.find((option) => option.hex.toLowerCase() === colorHex?.toLowerCase());
   return color?.image ?? color?.images?.[0] ?? product.image;
 }

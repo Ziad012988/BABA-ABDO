@@ -1,6 +1,6 @@
 import "server-only";
 import { catalogData } from "./products";
-import type { Category, Product } from "./store-data";
+import type { Category, Product, ProductColor } from "./store-data";
 import { isSupabaseConfigured } from "../lib/supabase/config";
 import { createClient } from "../lib/supabase/server";
 
@@ -9,7 +9,7 @@ const localCatalog = (): { categories: Category[]; products: Product[] } => ({
     products: catalogData.products.map((product) => ({
       ...product,
       images: product.images ?? [],
-      colors: product.colors ?? [],
+      colors: (product.colors ?? []).map(({ name: _legacyName, ...color }) => color),
     })) as unknown as Product[],
   });
 
@@ -42,7 +42,7 @@ export async function readCatalog(): Promise<{ categories: Category[]; products:
     ...(row.description ? { description: row.description } : {}),
     sizes: row.sizes ?? [],
     stock: row.stock == null ? null : Number(row.stock),
-    colors: row.colors ?? [],
+    colors: ((row.colors ?? []) as ProductColor[]).map(({ name: _legacyName, ...color }) => color),
     collections: row.collections ?? [],
   }));
   return { categories, products };
