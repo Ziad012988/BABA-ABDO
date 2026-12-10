@@ -14,6 +14,12 @@ export function ResetAdminPassword() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("expired") === "1") {
+      setError("رابط الاستعادة انتهت صلاحيته أو تم استخدامه. اطلب رابطًا جديدًا من هنا.");
+    }
+  }, []);
+
+  useEffect(() => {
     const supabase = createClient();
     void supabase.auth.getSession().then(({ data }) => {
       setMode(data.session ? "ready" : "invalid");
@@ -116,7 +122,7 @@ export function RequestAdminPasswordReset() {
         <form onSubmit={submit} className="grid gap-4 p-7 max-[500px]:p-5">
           <label htmlFor="reset-email" className="font-bold">البريد الإلكتروني</label>
           <input id="reset-email" type="email" required maxLength={254} autoComplete="email" dir="ltr" value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 rounded-xl border border-gray-200 bg-gray-50 px-4 text-left outline-none focus:border-black" placeholder="admin@example.com" />
-          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-800">{error}</p>}
           {message && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm leading-6 text-green-800">{message}</p>}
           <button disabled={pending} className="h-12 cursor-pointer rounded-xl bg-black font-bold text-white hover:bg-gray-800 disabled:opacity-50">{pending ? "جارٍ الإرسال..." : "إرسال رابط الاستعادة"}</button>
           <Link href="/admin/login" className="text-center text-sm font-semibold text-gray-600 hover:text-black">العودة لتسجيل الدخول</Link>
