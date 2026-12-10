@@ -106,7 +106,11 @@ export function RequestAdminPasswordReset() {
     });
     setPending(false);
     if (resetError) {
-      setError("تعذر إرسال الرابط حاليًا. تأكد من البريد وحاول مرة أخرى.");
+      setError(
+        resetError.code === "over_email_send_rate_limit" || resetError.status === 429
+          ? "وصلنا للحد المؤقت لإرسال رسائل الاستعادة من Supabase. انتظر حتى ساعة ثم اطلب رابطًا جديدًا."
+          : "تعذر إرسال الرابط حاليًا. تأكد من البريد وحاول مرة أخرى.",
+      );
       return;
     }
     setMessage("لو البريد مسجل كمسؤول، هيوصلك رابط استعادة خلال دقائق. افتح الرابط من نفس الجهاز.");
