@@ -27,7 +27,7 @@ export default function ProductDetailView({
   allProducts: Product[];
 }) {
   const router = useRouter();
-  const { addToCart, catalogProducts, catalogCategories } = useStore();
+  const { addToCart, cart, catalogProducts, catalogCategories } = useStore();
   const liveProduct = catalogProducts?.find((item) => item.id === initialProduct.id);
   const product = liveProduct ?? initialProduct;
   const categories = catalogCategories ?? initialCategories;
@@ -50,6 +50,9 @@ export default function ProductDetailView({
   );
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "");
   const [quantity, setQuantity] = useState(1);
+  const quantityAlreadyInCart = cart.filter((line) => line.product.id === product.id).reduce((total, line) => total + line.quantity, 0);
+  const stockRemaining = product.stock == null ? null : Math.max(0, product.stock - quantityAlreadyInCart);
+  const quantityLimit = stockRemaining == null ? 10 : stockRemaining;
   const category = categories.find((item) => item.id === product.category);
   const related = allProducts.filter((item) => item.id !== product.id).slice(0, 3);
 
@@ -63,7 +66,9 @@ export default function ProductDetailView({
   }
 
   function addSelectionToCart() {
-    for (let index = 0; index < quantity; index += 1) {
+    if (stockRemaining === 0) return;
+    const quantityToAdd = Math.min(quantity, quantityLimit);
+    for (let index = 0; index < quantityToAdd; index += 1) {
       addToCart(product, selectedSize, selectedColor || undefined);
     }
   }
@@ -75,7 +80,7 @@ export default function ProductDetailView({
 
   function buyNow() {
     addSelectionToCart();
-    router.push("/checkout");
+    router.push("/cart");
   }
 
   return (
@@ -172,6 +177,7 @@ export default function ProductDetailView({
               </span>
             )}
           </div>
+          {product.stock != null && <p className={`mt-2 text-sm font-semibold ${product.stock > 0 ? "text-gray-600" : "text-red-700"}`}>{product.stock > 0 ? `المتاح في المخزون: ${product.stock} قطعة` : "نفد المخزون"}</p>}
           {displayDescription?.trim() && <p className="mt-5 leading-7 text-gray-600">{displayDescription}</p>}
           {product.colors?.length ? (
             <fieldset className="mt-7">
@@ -203,7 +209,7 @@ export default function ProductDetailView({
           {product.sizes?.length ? (<div className="mt-7">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-bold">اختار المقاس</span>
-              <span className="text-xs text-gray-500">متاح في المخزون</span>
+              <span className="text-xs text-gray-500">{product.stock == null ? "متاح" : product.stock > 0 ? `متاح ${product.stock} قطعة` : "نفد المخزون"}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {product.sizes.map((size) => (
@@ -235,9 +241,10 @@ export default function ProductDetailView({
               <button
                 aria-label="زيادة الكمية"
                 onClick={() =>
-                  setQuantity((current) => Math.min(10, current + 1))
+                  setQuantity((current) => Math.min(quantityLimit, current + 1))
                 }
-                className="cursor-pointer transition hover:brightness-95"
+                disabled={quantityLimit === 0 || quantity >= quantityLimit}
+                className="cursor-pointer disabled:opacity-30 transition hover:brightness-95"
               >
                 <FiPlus className="size-4" />
               </button>
@@ -245,14 +252,16 @@ export default function ProductDetailView({
           </div>
           <button
             onClick={addToCartOnly}
-            className="cursor-pointer mt-7 flex h-12 items-center justify-center gap-2 rounded-full bg-gray-950 font-bold text-white transition hover:bg-gray-700 hover:brightness-95 !text-white"
+            disabled={stockRemaining === 0}
+            className="cursor-pointer mt-7 flex h-12 items-center justify-center gap-2 rounded-full bg-gray-950 font-bold text-white transition hover:bg-gray-700 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 !text-white"
           >
             <FiShoppingCart />
             أضف للسلة
           </button>
           <button
             onClick={buyNow}
-            className="cursor-pointer mt-2 flex h-12 items-center justify-center rounded-full border border-gray-950 font-bold text-gray-950 transition hover:bg-gray-100 hover:brightness-95"
+            disabled={stockRemaining === 0}
+            className="cursor-pointer mt-2 flex h-12 items-center justify-center rounded-full border border-gray-950 font-bold text-gray-950 transition hover:bg-gray-100 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             اشتري الآن
           </button>

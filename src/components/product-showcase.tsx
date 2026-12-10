@@ -28,6 +28,7 @@ function ProductDetails({
   const [size, setSize] = useState(product.sizes?.[0] ?? "");
   const [color, setColor] = useState(product.colors?.[0]?.name ?? "");
   const selectedVariant = product.colors?.find((option) => option.name === color);
+  const outOfStock = product.stock === 0;
   const displayName = selectedVariant?.productName ?? product.name;
   const displayDescription = selectedVariant?.description ?? product.description;
   const [activeImage, setActiveImage] = useState(getProductColorImage(product, product.colors?.[0]?.name));
@@ -35,7 +36,7 @@ function ProductDetails({
     addToCart(product, size, color || undefined);
     onClose();
     if (buyNow) {
-      router.push("/checkout");
+      router.push("/cart");
       return;
     }
     toast.success(`تمت إضافة ${displayName} إلى السلة`);
@@ -131,7 +132,8 @@ function ProductDetails({
           ) : null}
           <button
             onClick={add}
-            className="mt-10 cursor-pointer flex min-h-12 items-center justify-center gap-2 rounded-full bg-gray-950 px-5 py-4 font-bold text-white transition hover:bg-gray-700 max-[640px]:mt-5 hover:brightness-95 !text-white"
+            disabled={outOfStock}
+            className="mt-10 cursor-pointer flex min-h-12 items-center justify-center gap-2 rounded-full bg-gray-950 px-5 py-4 font-bold text-white transition hover:bg-gray-700 max-[640px]:mt-5 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 !text-white"
           >
             <FiShoppingCart />
             {buyNow ? "اشتري الآن" : "أضف للسلة"}
@@ -151,6 +153,7 @@ function ProductCard({
 }) {
   const { favorites, toggleFavorite } = useStore();
   const saved = favorites.includes(product.id);
+  const outOfStock = product.stock === 0;
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
       <button
@@ -192,17 +195,20 @@ function ProductCard({
             EGP {money(product.oldPrice)}
           </del>)}
         </div>
+        {product.stock != null && <p className={`mt-1 text-[11px] font-semibold ${product.stock > 0 ? "text-gray-500" : "text-red-700"}`}>{product.stock > 0 ? `المتاح: ${product.stock} قطعة` : "نفد المخزون"}</p>}
         <div className="mt-2 grid grid-cols-2 gap-2 max-[480px]:grid-cols-1">
           <button
             onClick={() => openDetails(product, true)}
-            className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gray-950 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-gray-700 hover:brightness-95 !text-white"
+            disabled={outOfStock}
+            className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gray-950 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-gray-700 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 !text-white"
           >
             <FiShoppingCart />
             اشتري الآن
           </button>
           <button
             onClick={() => openDetails(product)}
-            className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-gray-950 px-2 py-2 text-[11px] font-semibold text-gray-950 transition hover:bg-gray-100 hover:brightness-95"
+            disabled={outOfStock}
+            className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-gray-950 px-2 py-2 text-[11px] font-semibold text-gray-950 transition hover:bg-gray-100 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FiShoppingCart />
             أضف للسلة
@@ -217,11 +223,14 @@ export default function ProductShowcase({
   view = "home",
   initialProducts = defaultProducts,
   initialCategories = defaultCategories,
+  initialCategory = null,
 }: {
   view?: CatalogView;
   initialProducts?: Product[];
   initialCategories?: Category[];
+  initialCategory?: string | null;
 }) {
+  const router = useRouter();
   const {
     catalogProducts,
     catalogCategories,
@@ -234,15 +243,15 @@ export default function ProductShowcase({
   } = useStore();
   const products = catalogProducts ?? initialProducts;
   const categories = catalogCategories ?? initialCategories;
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [buyNowIntent, setBuyNowIntent] = useState(false);
   const selectedLiveProduct = selectedProduct
     ? products.find((product) => product.id === selectedProduct.id) ?? null
     : null;
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [buyNowIntent, setBuyNowIntent] = useState(false);
   const isFavoritesView = view === "favorites";
   const isDiscountedView = view === "discounted";
   const isNewCollectionView = view === "new-collection";
-  const categoryFilter = view === "home" || view === "all" ? activeCategory : null;
+  const categoryFilter = view === "home" ? activeCategory : view === "all" ? initialCategory ?? activeCategory : null;
   const filteredProducts = useMemo(
     () =>
       products.filter((product) => {
@@ -284,6 +293,7 @@ export default function ProductShowcase({
     setActiveCategory(null);
     setShowFavorites(false);
     setSearchQuery("");
+    if (view === "all" && initialCategory) router.replace("/products");
   }
 
   return (

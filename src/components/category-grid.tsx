@@ -1,19 +1,24 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { categories as defaultCategories, type Category } from "../data/store-data";
 import { useStore } from "./store-provider";
 
-export default function CategoryGrid({ showTitle = false, compact = false, categories = defaultCategories }: { showTitle?: boolean; compact?: boolean; categories?: Category[] }) {
+export default function CategoryGrid({ showTitle = false, compact = false, categories = defaultCategories, selectedCategory = null }: { showTitle?: boolean; compact?: boolean; categories?: Category[]; selectedCategory?: string | null }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const { activeCategory, catalogCategories, setActiveCategory, setShowFavorites } = useStore();
   const displayedCategories = catalogCategories ?? categories;
+  const activeSelection = selectedCategory ?? activeCategory;
 
   function chooseCategory(id: string) {
     setShowFavorites(false);
-    setActiveCategory(activeCategory === id ? null : id);
-    document
-      .getElementById("products")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const nextCategory = activeSelection === id ? null : id;
+    setActiveCategory(nextCategory);
+    const target = nextCategory ? `/products?category=${encodeURIComponent(nextCategory)}` : "/products";
+    if (pathname === "/products" && (nextCategory ?? "") === (selectedCategory ?? "")) return;
+    router.push(target);
   }
 
   return (
@@ -28,8 +33,8 @@ export default function CategoryGrid({ showTitle = false, compact = false, categ
           <button
             key={category.id}
             onClick={() => chooseCategory(category.id)}
-            aria-pressed={activeCategory === category.id}
-            className={`group ${compact ? "flex aspect-square w-[76px] flex-col items-center justify-center rounded-lg bg-gray-100 px-1 text-center" : "overflow-hidden rounded-xl border bg-gradient-to-b from-gray-100 to-gray-200 text-center"} transition hover:-translate-y-1 hover:shadow-md ${activeCategory === category.id ? "cursor-pointer border-gray-900 bg-gray-200 ring-1 ring-gray-900" : compact ? "border border-gray-200" : "border-gray-200"} hover:brightness-95`}
+            aria-pressed={activeSelection === category.id}
+            className={`group ${compact ? "flex aspect-square w-[76px] flex-col items-center justify-center rounded-lg bg-gray-100 px-1 text-center" : "overflow-hidden rounded-xl border bg-gradient-to-b from-gray-100 to-gray-200 text-center"} transition hover:-translate-y-1 hover:shadow-md ${activeSelection === category.id ? "cursor-pointer border-gray-900 bg-gray-200 ring-1 ring-gray-900" : compact ? "border border-gray-200" : "border-gray-200"} hover:brightness-95`}
           >
             {!compact && (
             <span className="relative block aspect-[1.25] w-full overflow-hidden">

@@ -162,6 +162,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setCartOpen,
       addToCart: (product, size, color) =>
         setCart((current) => {
+          const productQuantity = current
+            .filter((line) => line.product.id === product.id)
+            .reduce((sum, line) => sum + line.quantity, 0);
+          if (product.stock != null && productQuantity >= product.stock) return current;
           const found = current.find(
             (line) => line.product.id === product.id && line.size === size && line.color === color,
           );
@@ -174,17 +178,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             : [...current, { product, size, color, quantity: 1 }];
         }),
       updateQuantity: (productId, size, quantity, color) =>
-        setCart((current) =>
-          quantity < 1
-            ? current.filter(
-                (line) => line.product.id !== productId || line.size !== size || line.color !== color,
-              )
-            : current.map((line) =>
-                line.product.id === productId && line.size === size && line.color === color
-                  ? { ...line, quantity }
-                  : line,
-              ),
-        ),
+        setCart((current) => {
+          if (quantity < 1) return current.filter(
+            (line) => line.product.id !== productId || line.size !== size || line.color !== color,
+          );
+          const target = current.find((line) => line.product.id === productId && line.size === size && line.color === color);
+          if (!target) return current;
+          const otherQuantity = current
+            .filter((line) => line.product.id === productId && (line.size !== size || line.color !== color))
+            .reduce((sum, line) => sum + line.quantity, 0);
+          const maxLineQuantity = target.product.stock == null ? 99 : Math.max(0, target.product.stock - otherQuantity);
+          const nextQuantity = Math.min(quantity, maxLineQuantity);
+          if (nextQuantity < 1) return current.filter(
+            (line) => line.product.id !== productId || line.size !== size || line.color !== color,
+          );
+          return current.map((line) => line.product.id === productId && line.size === size && line.color === color ? { ...line, quantity: nextQuantity } : line);
+        }),
       removeFromCart: (productId, size, color) =>
         setCart((current) =>
           current.filter(

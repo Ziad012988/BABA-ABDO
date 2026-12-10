@@ -114,7 +114,7 @@ export default function StoreHeader() {
             href="/favorites"
             aria-label={`المفضلة، ${favorites.length} قطعة`}
             aria-current={isLinkActive("/favorites") ? "page" : undefined}
-            className={`relative flex size-9 items-center justify-center rounded-full transition-colors duration-200 max-[390px]:hidden ${isLinkActive("/favorites") ? "bg-gray-950 text-white hover:bg-gray-800 hover:text-white" : "text-[#111] hover:bg-gray-300 hover:text-gray-950"}`}
+            className={`relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${isLinkActive("/favorites") ? "bg-gray-950 text-white hover:bg-gray-800 hover:text-white" : "text-[#111] hover:bg-gray-300 hover:text-gray-950"}`}
           >
             <FiHeart className={`size-6 [stroke-width:1.8] ${isLinkActive("/favorites") ? "!text-white" : ""}`} />
             {favorites.length > 0 && (

@@ -41,6 +41,7 @@ export async function readCatalog(): Promise<{ categories: Category[]; products:
     ...(row.discount == null ? {} : { discount: row.discount }),
     ...(row.description ? { description: row.description } : {}),
     sizes: row.sizes ?? [],
+    stock: row.stock == null ? null : Number(row.stock),
     colors: row.colors ?? [],
     collections: row.collections ?? [],
   }));

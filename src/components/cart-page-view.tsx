@@ -17,6 +17,10 @@ const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
 export default function CartPageView() {
   const { cart, cartTotal, updateQuantity, removeFromCart, clearCart } =
     useStore();
+  const productQuantities = new Map<string, number>();
+  for (const line of cart) {
+    productQuantities.set(line.product.id, (productQuantities.get(line.product.id) ?? 0) + line.quantity);
+  }
   return (
     <main
       className="mx-auto min-h-[65vh] max-w-[1180px] px-6 py-10 max-[640px]:px-4 max-[640px]:py-6"
@@ -118,10 +122,11 @@ export default function CartPageView() {
                       </span>
                       <button
                         aria-label="زيادة العدد"
+                        disabled={product.stock != null && (productQuantities.get(product.id) ?? 0) >= product.stock}
                         onClick={() =>
                           updateQuantity(product.id, size, quantity + 1, color)
                         }
-                        className="cursor-pointer transition hover:brightness-95"
+                        className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 transition hover:brightness-95"
                       >
                         <FiPlus className="size-3" />
                       </button>

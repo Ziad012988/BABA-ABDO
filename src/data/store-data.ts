@@ -24,6 +24,7 @@ export type Product = {
   discount?: string;
   description?: string;
   sizes?: string[];
+  stock?: number | null;
 };
 
 export const categories: Category[] = catalogData.categories as unknown as Category[];
