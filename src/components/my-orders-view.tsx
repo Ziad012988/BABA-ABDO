@@ -100,6 +100,7 @@ export default function MyOrdersView() {
                         src={line.image}
                         alt={line.name}
                         fill
+                        unoptimized
                         sizes="48px"
                         className="object-contain"
                       />

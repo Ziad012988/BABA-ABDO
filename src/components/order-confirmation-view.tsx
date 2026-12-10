@@ -124,6 +124,7 @@ export default function OrderConfirmationView({
                   src={line.image}
                   alt={line.name}
                   fill
+                  unoptimized
                   sizes="56px"
                   className="object-contain"
                 />

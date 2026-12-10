@@ -78,6 +78,7 @@ export default function CartPageView() {
                     src={getProductColorImage(product, color)}
                     alt={getProductColorName(product, color)}
                     fill
+                    unoptimized
                     sizes="112px"
                     className="object-contain p-1"
                   />

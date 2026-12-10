@@ -71,6 +71,7 @@ export default function CartDrawer() {
                     src={getProductColorImage(product, color)}
                     alt={getProductColorName(product, color)}
                     fill
+                    unoptimized
                     sizes="96px"
                     className="object-contain p-1"
                   />
