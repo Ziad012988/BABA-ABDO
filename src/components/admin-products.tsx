@@ -61,7 +61,7 @@ export function ProductEditor({ productId }: { productId?: string }) {
   const [loading, setLoading] = useState(Boolean(productId));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [fields, setFields] = useState({ id: "", name: "", nameEn: "", categoryId: "", price: "", oldPrice: "", rating: "", discount: "", description: "", image: "", images: "", sizes: "", colors: "[]", collections: "", stock: "", isActive: true });
+  const [fields, setFields] = useState({ id: "", name: "", nameEn: "", categoryId: "", price: "", oldPrice: "", rating: "", discount: "", description: "", image: "", images: "", sizes: "", collections: "", stock: "", isActive: true });
   useEffect(() => {
     let mounted = true;
     Promise.all([fetch("/api/admin/categories",{cache:"no-store"}).then((r)=>r.json()),productId?fetch(`/api/admin/products/${encodeURIComponent(productId)}`,{cache:"no-store"}).then((r)=>r.json()):Promise.resolve(null)]).then(([categoryBody, productBody])=>{
@@ -70,7 +70,7 @@ export function ProductEditor({ productId }: { productId?: string }) {
       setCategories(categoryBody.data.map((c: Record<string,unknown>)=>({id:c.id as string,name_ar:c.name_ar as string,name_en:c.name_en as string})));
       const p=productBody?.data;
       if (productId && !p) throw new Error("المنتج غير موجود.");
-      if(p) { setColors((p.colors??[]).map((color: ProductColor)=>({...color, images:color.images??(color.image?[color.image]:[])}))); setFields({id:p.id,name:p.name,nameEn:p.name_en??"",categoryId:p.category_id??"",price:String(p.price),oldPrice:p.old_price==null?"":String(p.old_price),rating:p.rating??"",discount:p.discount??"",description:p.description??"",image:p.image,images:(p.images??[]).join("\n"),sizes:(p.sizes??[]).join(", "),colors:"[]",collections:(p.collections??[]).join(", "),stock:p.stock==null?"":String(p.stock),isActive:Boolean(p.is_active)}); }
+      if(p) { setColors((p.colors??[]).map((color: ProductColor)=>({...color, images:color.images??(color.image?[color.image]:[])}))); setFields({id:p.id,name:p.name,nameEn:p.name_en??"",categoryId:p.category_id??"",price:String(p.price),oldPrice:p.old_price==null?"":String(p.old_price),rating:p.rating??"",discount:p.discount??"",description:p.description??"",image:p.image,images:(p.images??[]).join("\n"),sizes:(p.sizes??[]).join(", "),collections:(p.collections??[]).join(", "),stock:p.stock==null?"":String(p.stock),isActive:Boolean(p.is_active)}); }
     }).catch((e)=>{if(mounted)setError(errorMessage(e))}).finally(()=>{if(mounted)setLoading(false)});
     return ()=>{mounted=false};
   },[productId]);
