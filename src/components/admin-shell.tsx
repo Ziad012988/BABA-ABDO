@@ -50,9 +50,6 @@ export default function AdminShell({ children, admin }: { children: ReactNode; a
       <div className="min-h-screen lg:mr-[250px]">
         <header className="sticky top-0 z-30 flex h-[68px] items-center gap-4 border-b border-black/5 bg-white/90 px-5 backdrop-blur-xl max-[640px]:px-3">
           <button onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"} className="grid size-10 cursor-pointer place-items-center rounded-xl border border-gray-200 bg-white text-gray-800 lg:hidden">{menuOpen ? <FiX /> : <FiMenu />}</button>
-          <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
-            <div className="relative w-full max-w-[420px]"><input aria-label="بحث" placeholder="ابحث هنا..." className="h-10 w-full rounded-full border-0 bg-gray-100 px-4 text-sm outline-none transition focus:ring-2 focus:ring-gray-300" /></div>
-          </div>
           <h1 className="mr-auto text-lg font-extrabold lg:mr-0">{title}</h1>
           <AdminAlertCenter />
           <div className="flex items-center gap-2 border-r border-gray-200 pr-3"><span className="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-bold text-white">{admin.display_name.trim().charAt(0) || "B"}</span><div className="hidden min-w-0 sm:block"><p className="max-w-36 truncate text-xs font-bold">{admin.display_name}</p><p className="text-[10px] text-gray-500">مدير المتجر</p></div></div>
