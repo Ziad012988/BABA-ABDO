@@ -45,15 +45,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
     try {
       const savedCart = localStorage.getItem(CART_KEY);
       const savedFavorites = localStorage.getItem(FAVORITES_KEY);
       if (savedCart) {
         const storedCart = JSON.parse(savedCart) as CartLine[];
-        const productsById = new Map(products.map((product) => [product.id, product]));
         setCart(storedCart.flatMap((line) => {
-          const product = productsById.get(line.product.id);
-          if (!product) return [];
+          const product = products.find((item) => item.id === line.product.id) ?? line.product;
+          if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) return [];
           const color = product.colors?.some((option) => option.name === line.color)
             ? line.color
             : undefined;
@@ -66,6 +66,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(FAVORITES_KEY);
     }
     setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {

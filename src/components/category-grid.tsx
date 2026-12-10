@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { categories } from "../data/store-data";
+import { categories as defaultCategories, type Category } from "../data/store-data";
 import { useStore } from "./store-provider";
 
-export default function CategoryGrid({ showTitle = false, compact = false }: { showTitle?: boolean; compact?: boolean }) {
+export default function CategoryGrid({ showTitle = false, compact = false, categories = defaultCategories }: { showTitle?: boolean; compact?: boolean; categories?: Category[] }) {
   const { activeCategory, setActiveCategory, setShowFavorites } = useStore();
 
   function chooseCategory(id: string) {

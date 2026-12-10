@@ -12,17 +12,16 @@ export default function MyOrdersView() {
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    try {
-      setOrders(
-        JSON.parse(
-          localStorage.getItem(ORDERS_STORAGE_KEY) ?? "[]",
-        ) as StoreOrder[],
-      );
-    } catch {
-      setOrders([]);
-    } finally {
-      setLoaded(true);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        setOrders(JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) ?? "[]") as StoreOrder[]);
+      } catch {
+        setOrders([]);
+      } finally {
+        setLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (

@@ -4,6 +4,7 @@ import CategoryGrid from "../components/category-grid";
 import HeroBanner from "../components/hero-banner";
 import ProductShowcase from "../components/product-showcase";
 import PromoBanners from "../components/promo-banners";
+import { readCatalog } from "../data/server-catalog";
 
 export const metadata: Metadata = {
   title: "ملابس رجالي عصرية من بابا عبدو | BABABDO",
@@ -11,12 +12,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function Home() {
+export default async function Home() {
+  const { categories, products } = await readCatalog();
   return (
     <main className="min-h-screen bg-[#f7f7f6] text-gray-950">
       <HeroBanner />
-      <CategoryGrid />
-      <ProductShowcase />
+      <CategoryGrid categories={categories} />
+      <ProductShowcase initialProducts={products} initialCategories={categories} />
       <PromoBanners />
       <BenefitsBar />
     </main>

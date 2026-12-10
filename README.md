@@ -33,8 +33,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-### Telegram order notifications
+### Private admin dashboard
 
-Order notifications are sent by the server. To enable them on Vercel, open **Project Settings → Environment Variables** and add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for the environments you deploy (Production, Preview, or Development). Redeploy after saving the variables. The local `.env.local` file is not uploaded to Vercel and must never be committed.
+The private dashboard lives at `/admin/login`. Configure Supabase with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and in the Vercel project environment settings.
+
+1. Create a Supabase project and run `supabase/migrations/202612090001_bababdo_admin.sql` in its SQL Editor.
+2. Create the first owner account under **Supabase Dashboard → Authentication → Users → Add user** (do not enable public sign-up). Copy its UUID, then run in the SQL Editor: `insert into public.admin_users(user_id,email,display_name) values ('AUTH_USER_UUID','owner@example.com','BABABDO Owner');` Use the exact UUID and email from that Auth user.
+3. To import the 6 existing categories and 24 products, set `SUPABASE_SECRET_KEY` in your local environment and run `npm run catalog:seed`. The secret key is used only by this local script; never expose it to browser code or commit it.
+4. Add the two `NEXT_PUBLIC_SUPABASE_*` variables to Vercel and redeploy.
+
+When Supabase is configured, public products/categories, submitted orders, stock checks, and shipping totals use database values. Orders are created by the `create_customer_order` transaction, which re-reads product prices and validates variants on the server. Before initial setup, the storefront continues to render its existing local catalog, and the admin login shows a setup notice.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

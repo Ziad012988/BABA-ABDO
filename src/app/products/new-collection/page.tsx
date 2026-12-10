@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ProductShowcase from "../../../components/product-showcase";
+import { readCatalog } from "../../../data/server-catalog";
 
 export const metadata: Metadata = {
   title: "التشكيلة الجديدة",
@@ -7,10 +8,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products/new-collection" },
 };
 
-export default function NewCollectionPage() {
+export default async function NewCollectionPage() {
+  const { categories, products } = await readCatalog();
   return (
     <main className="min-h-[65vh] pb-8">
-      <ProductShowcase view="new-collection" />
+      <ProductShowcase view="new-collection" initialProducts={products} initialCategories={categories} />
     </main>
   );
 }

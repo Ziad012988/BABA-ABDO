@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { FiArrowLeft, FiHeart, FiShoppingCart, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
-import { categories, getProductColorImage, products, type Product } from "../data/store-data";
+import { categories as defaultCategories, getProductColorImage, products as defaultProducts, type Category, type Product } from "../data/store-data";
 import { useStore } from "./store-provider";
 
 const money = (amount: number) => new Intl.NumberFormat("en-EG").format(amount);
@@ -14,10 +14,12 @@ type CatalogView = "home" | "all" | "favorites" | "discounted" | "new-collection
 
 function ProductDetails({
   product,
+  categories,
   onClose,
   buyNow,
 }: {
   product: Product;
+  categories: Category[];
   onClose: () => void;
   buyNow: boolean;
 }) {
@@ -213,8 +215,12 @@ function ProductCard({
 
 export default function ProductShowcase({
   view = "home",
+  initialProducts = defaultProducts,
+  initialCategories = defaultCategories,
 }: {
   view?: CatalogView;
+  initialProducts?: Product[];
+  initialCategories?: Category[];
 }) {
   const {
     activeCategory,
@@ -232,7 +238,7 @@ export default function ProductShowcase({
   const categoryFilter = view === "home" || view === "all" ? activeCategory : null;
   const filteredProducts = useMemo(
     () =>
-      products.filter((product) => {
+      initialProducts.filter((product) => {
         const matchesCategory =
           !categoryFilter || product.category === categoryFilter;
         const matchesFavorite =
@@ -248,7 +254,7 @@ export default function ProductShowcase({
             .includes(searchQuery.trim().toLocaleLowerCase("ar"));
         return matchesCategory && matchesFavorite && matchesDiscount && matchesNewCollection && matchesSearch;
       }),
-    [categoryFilter, favorites, isDiscountedView, isFavoritesView, isNewCollectionView, searchQuery],
+    [categoryFilter, favorites, initialProducts, isDiscountedView, isFavoritesView, isNewCollectionView, searchQuery],
   );
 
   const displayedProducts = view === "home" ? filteredProducts.slice(0, 4) : filteredProducts;
@@ -263,7 +269,7 @@ export default function ProductShowcase({
           : isNewCollectionView
             ? "New Collection"
             : categoryFilter
-          ? (categories.find((category) => category.id === categoryFilter)
+          ? (initialCategories.find((category) => category.id === categoryFilter)
               ?.nameAr ?? "المنتجات")
           : "أحدث المنتجات";
   const SectionHeading = view === "home" ? "h2" : "h1";
@@ -386,6 +392,7 @@ export default function ProductShowcase({
         <ProductDetails
           key={selectedProduct.id}
           product={selectedProduct}
+          categories={initialCategories}
           onClose={() => setSelectedProduct(null)}
           buyNow={buyNowIntent}
         />
